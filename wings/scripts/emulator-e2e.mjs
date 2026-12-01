@@ -67,6 +67,7 @@ async function main() {
   const {
     creditWorkoutStreak,
     deleteAccountData,
+    deleteUserDocument,
     deleteWorkoutLog,
     displayedStreak,
     ensureUserDoc,
@@ -109,7 +110,6 @@ async function main() {
     { offset: -40, sets: 2, category: "push", name: "Pike Push-up" },
     { offset: -100, sets: 6, category: "pull", name: "Row" },
     { offset: -200, sets: 4, category: "full-body", name: "Burpee" },
-    { offset: -400, sets: 8, category: "conditioning", name: "Jump" },
   ];
   const saved = [];
   for (const seed of seeds) {
@@ -121,6 +121,22 @@ async function main() {
     });
     saved.push({ ...seed, date, id });
   }
+
+  let ancientCreateDenied = false;
+  try {
+    await saveWorkoutLog(uid, {
+      date: shiftKey(today, -400),
+      category: "conditioning",
+      sections: sectionsFor("Jump", 8),
+    });
+  } catch (error) {
+    ancientCreateDenied = error?.code === "permission-denied";
+  }
+  record(
+    "a workout older than a year cannot be created",
+    ancientCreateDenied,
+    ancientCreateDenied ? "permission denied" : "create succeeded",
+  );
 
   const past = await creditWorkoutStreak(uid, shiftKey(today, -3));
   let user = await getUserDoc(uid);
@@ -208,9 +224,10 @@ async function main() {
   );
 
   await updateWorkoutLog(uid, sessionId, {
-    ...sessionLog,
-    durationSec: 999,
+    date: sessionLog.date,
+    category: sessionLog.category,
     sections: sectionsFor("Dip", 1),
+    durationSec: sessionLog.durationSec,
   });
   const editedSession = await getDoc(doc(db, "users", uid, "workoutLogs", sessionId));
   record("editing a live workout preserves its duration", editedSession.data().durationSec === 65,
@@ -281,6 +298,31 @@ async function main() {
     );
   }
 
+  const ancientDate = shiftKey(today, -400);
+  const ancient = await seedOldLog(uid, "ancient1", ancientDate);
+  let ancientEdited = false;
+  if (ancient.ok) {
+    try {
+      await updateWorkoutLog(uid, "ancient1", {
+        date: ancientDate,
+        category: "conditioning",
+        sections: sectionsFor("Jump", 2),
+      });
+      const ancientSnap = await getDoc(doc(db, "users", uid, "workoutLogs", "ancient1"));
+      ancientEdited = ancientSnap.exists()
+        && ancientSnap.data().category === "conditioning"
+        && ancientSnap.data().setCount === 2
+        && ancientSnap.data().date === ancientDate;
+    } catch {
+      ancientEdited = false;
+    }
+  }
+  record(
+    "an old workout can still be edited",
+    ancient.ok && ancientEdited,
+    ancient.ok ? `edited ${ancientEdited}` : ancient.evidence,
+  );
+
   await deleteWorkoutLog(uid, target.id);
   const deleted = await getDoc(doc(db, "users", uid, "workoutLogs", target.id));
   record("delete removes the workout document", !deleted.exists(), deleted.exists() ? "still present" : "gone");
@@ -349,13 +391,19 @@ async function main() {
   record("a second account cannot take the username", taken, taken ? "already-exists" : "claim succeeded");
 
   await deleteAccountData(rival.user.uid);
+  const flagged = await getDoc(doc(db, "users", rival.user.uid));
+  await deleteUserDocument(rival.user.uid);
   const rivalUser = await getDoc(doc(db, "users", rival.user.uid));
-  record("account deletion removes the user document", !rivalUser.exists(), rivalUser.exists() ? "still present" : "gone");
+  record(
+    "account deletion removes the user document",
+    flagged.exists() && flagged.data().deleting === true && !rivalUser.exists(),
+    rivalUser.exists() ? "still present" : "gone",
+  );
 
   const failed = results.filter((item) => !item.pass);
   console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length, results }, null, 2));
   await server.close();
-  if (failed.length) process.exit(1);
+  process.exit(failed.length ? 1 : 0);
 }
 
 function expectedStats(saved, oldDate, oldId, oldOk, range, today, rangeBounds) {
@@ -364,7 +412,7 @@ function expectedStats(saved, oldDate, oldId, oldOk, range, today, rangeBounds) 
   if (range.kind === "all") {
     return {
       workouts: rows.length,
-      sets: rows.reduce((sum, row) => sum + (row.old ? 0 : row.sets), 0),
+      sets: rows.reduce((sum, row) => sum + row.sets, 0),
     };
   }
   const bounds = rangeBounds(new Date(

@@ -43,6 +43,30 @@ export function blankSession() {
   };
 }
 
+// fresh is applied once. The page then replaces history with a null state
+// so a reload reads the draft instead of starting over.
+export function initialSession(routeState, stored, now = Date.now()) {
+  if (!routeState?.fresh) {
+    if (stored && sessionExceeded(stored, now)) return capSession(stored);
+    if (stored) return stored;
+  }
+  if (routeState?.log) return sessionFromLog(routeState.log);
+  return blankSession();
+}
+
+export function routeStateAfterFresh(routeState) {
+  if (!routeState?.fresh) return routeState ?? null;
+  return null;
+}
+
+export const SESSION_NOTICE_MS = 8000;
+
+export function sessionNoticeVisible(shownAt, now, dismissed) {
+  if (dismissed) return false;
+  if (!Number.isFinite(shownAt) || !Number.isFinite(now)) return false;
+  return now - shownAt < SESSION_NOTICE_MS;
+}
+
 export function defaultMeasure(metric) {
   return metric === "Isometric" ? "hold" : "reps";
 }
@@ -163,8 +187,8 @@ function savedEfforts(raw) {
 
 function plannedSets(raw) {
   const count = Number(raw?.sets);
-  if (!Number.isInteger(count) || count < 1 || count > MAX_SETS) return 0;
-  return count;
+  if (!Number.isInteger(count) || count < 1) return 0;
+  return Math.min(count, MAX_SETS);
 }
 
 function insertBySection(exercises, exercise) {
@@ -185,13 +209,16 @@ export function sessionFromLog(log) {
 
   const exercises = [];
   let nextId = 1;
+  let shortened = false;
   for (const section of SECTION_ORDER) {
     const list = log?.sections?.[section];
     if (!Array.isArray(list)) continue;
     for (const raw of list) {
       const name = String(raw?.name ?? "").trim().slice(0, 80);
+      const requested = Number(raw?.sets);
       const sets = plannedSets(raw);
       if (!name || sets === 0) continue;
+      if (Number.isInteger(requested) && requested > MAX_SETS) shortened = true;
       exercises.push({
         id: String(nextId),
         section,
@@ -207,7 +234,9 @@ export function sessionFromLog(log) {
     }
   }
 
-  return { ...session, exercises, nextId };
+  return shortened
+    ? { ...session, exercises, nextId, shortened: true }
+    : { ...session, exercises, nextId };
 }
 
 function patchExercise(exercise, patch) {
@@ -455,15 +484,23 @@ export function serializeDraft(state) {
   return JSON.stringify(state);
 }
 
+function clampedDraftSets(value) {
+  const sets = Number(value);
+  if (!Number.isInteger(sets) || sets < 1) return { sets: 1, shortened: false };
+  if (sets > MAX_SETS) return { sets: MAX_SETS, shortened: true };
+  return { sets, shortened: false };
+}
+
 function normalizeDraftExercise(exercise) {
   if (!exercise || typeof exercise !== "object") return null;
-  const sets = Number(exercise.sets);
+  const clamped = clampedDraftSets(exercise.sets);
   return {
     ...exercise,
     id: exercise.id == null ? "" : String(exercise.id),
     section: SECTION_ORDER.includes(exercise.section) ? exercise.section : "volume",
     name: typeof exercise.name === "string" ? exercise.name : "",
-    sets: Number.isInteger(sets) && sets >= 1 && sets <= MAX_SETS ? sets : 1,
+    sets: clamped.sets,
+    shortened: clamped.shortened,
     measure: exercise.measure === "hold" ? "hold" : "reps",
     notes: typeof exercise.notes === "string" ? exercise.notes : "",
     restSec: restSeconds(exercise.restSec) ?? DEFAULT_REST,
@@ -484,9 +521,16 @@ export function parseDraft(raw) {
     if (!PHASES.includes(data.phase)) return null;
     if (!CATEGORIES.includes(data.category)) return null;
     if (!Array.isArray(data.exercises)) return null;
+    const exercises = data.exercises.map(normalizeDraftExercise).filter(Boolean);
+    const shortened = Boolean(data.shortened) || exercises.some((exercise) => exercise.shortened);
     return {
       ...data,
-      exercises: data.exercises.map(normalizeDraftExercise).filter(Boolean),
+      ...(shortened ? { shortened: true } : {}),
+      exercises: exercises.map((exercise) => {
+        const next = { ...exercise };
+        delete next.shortened;
+        return next;
+      }),
     };
   } catch {
     return null;

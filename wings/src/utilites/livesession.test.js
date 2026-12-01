@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   REST_STEPS,
+  SESSION_NOTICE_MS,
   blankSession,
   durationMs,
   effortError,
+  initialSession,
   parseDraft,
+  routeStateAfterFresh,
+  sessionNoticeVisible,
   planError,
   remainingMs,
   serializeDraft,
@@ -206,6 +210,60 @@ test("old workout logs without rest or newer fields still open", () => {
   }));
   assert.equal(draft.exercises[0].restSec, 90);
   assert.deepEqual(draft.exercises[0].efforts, []);
+});
+
+test("a fresh open ignores the draft and a reload without that flag keeps it", () => {
+  const stored = {
+    ...blankSession(),
+    nextId: 2,
+    exercises: [{
+      id: "1",
+      section: "primary",
+      name: "Handstand",
+      sets: 1,
+      measure: "reps",
+      notes: "",
+      restSec: 90,
+      lastTime: null,
+      efforts: [],
+    }],
+  };
+  const opened = initialSession({ fresh: true }, stored, 1_000);
+  assert.equal(opened.exercises.length, 0);
+  assert.equal(routeStateAfterFresh({ fresh: true, log: { category: "push" } }), null);
+  const reloaded = initialSession(routeStateAfterFresh({ fresh: true }), stored, 1_000);
+  assert.equal(reloaded.exercises[0].name, "Handstand");
+});
+
+test("an exercise with more than 4 sets is kept and shortened", () => {
+  const session = sessionFromLog({
+    category: "push",
+    sections: {
+      primary: [
+        { name: "Five Setter", sets: "5", reps: "8, 8, 6, 6, 4" },
+        { name: "Three Setter", sets: "3", reps: "8" },
+      ],
+    },
+  });
+  assert.equal(session.shortened, true);
+  assert.deepEqual(
+    session.exercises.map((exercise) => [exercise.name, exercise.sets]),
+    [["Five Setter", 4], ["Three Setter", 3]],
+  );
+  const draft = parseDraft(JSON.stringify({
+    phase: "planning",
+    category: "push",
+    exercises: [{ id: "1", section: "primary", name: "Five Setter", sets: 5 }],
+    nextId: 2,
+  }));
+  assert.equal(draft.shortened, true);
+  assert.equal(draft.exercises[0].sets, 4);
+});
+
+test("the auto-end notice can be dismissed and hides on its own", () => {
+  assert.equal(sessionNoticeVisible(1_000, 1_000 + SESSION_NOTICE_MS - 1, false), true);
+  assert.equal(sessionNoticeVisible(1_000, 1_000 + SESSION_NOTICE_MS, false), false);
+  assert.equal(sessionNoticeVisible(1_000, 1_000, true), false);
 });
 
 test("a past log becomes a plan with last time kept off the new efforts", () => {

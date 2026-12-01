@@ -18,6 +18,12 @@ export default defineConfig({
       registerType: "prompt",
       injectRegister: null,
       workbox: {
+        // Prompt keeps the update toast. sw-migrate.js calls skipWaiting only
+        // when no open page can show that toast, so an old autoUpdate client
+        // still moves over. clientsClaim runs once the worker activates.
+        skipWaiting: false,
+        clientsClaim: true,
+        importScripts: ["sw-migrate.js"],
         globPatterns: ["index.html", "assets/entry-*.js", "assets/index-*.css"],
         runtimeCaching: [
           {

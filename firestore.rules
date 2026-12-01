@@ -103,9 +103,15 @@ function isUsernameReservation(handle, database) {
 
 function previousHandleReleased(database) {
   let previous = resource.data.get('usernameLower', '');
+  let path = /databases/$(database)/documents/usernames/$(previous);
+  // A reservation owned by someone else is a stale pointer from a partial
+  // claim. The owner can move off it, and cannot delete that reservation.
+  // A reservation they still own can be released in the same commit.
   return previous == ''
     || previous == request.resource.data.get('usernameLower', '')
-    || !exists(/databases/$(database)/documents/usernames/$(previous));
+    || !exists(path)
+    || get(path).data.get('uid', '') != request.auth.uid
+    || !existsAfter(path);
 }
 
 function isDeletionFlag() {
@@ -267,14 +273,9 @@ function isWorkoutLog() {
     && data.loggedAt == request.time
     && (!data.keys().hasAny(['durationSec'])
       || (data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 14400))
-    && data.date is string
-    && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
-    && parsedDay(data.date) >= request.time - duration.value(366, 'd')
-    && parsedDay(data.date) <= request.time + duration.value(36, 'h')
+    && workoutDateOk()
     && data.category in ['push', 'pull', 'legs', 'full-body', 'conditioning']
-    && data.setCount is int
-    && data.setCount >= 0
-    && data.setCount <= 40
+    && setCountOk(data)
     && data.sections is map
     && data.sections.keys().hasOnly(['warmup', 'primary', 'secondary', 'volume'])
     && data.sections.keys().hasAll(['warmup', 'primary', 'secondary', 'volume'])
@@ -296,6 +297,24 @@ function beforeSkills() {
 
 function counter(data, key) {
   return data.keys().hasAny([key]) && data[key] is int ? data[key] : 0;
+}
+
+// Creates stay inside a year. An existing log can be edited at any age.
+// setCount is optional so a client from before that field still saves.
+function workoutDateOk() {
+  let dateStr = request.resource.data.date;
+  return dateStr is string
+    && dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && parsedDay(dateStr) <= request.time + duration.value(36, 'h')
+    && (
+      resource != null
+      || parsedDay(dateStr) >= request.time - duration.value(366, 'd')
+    );
+}
+
+function setCountOk(data) {
+  return !data.keys().hasAny(['setCount'])
+    || (data.setCount is int && data.setCount >= 0 && data.setCount <= 40);
 }
 
 function parsedDay(dateStr) {
