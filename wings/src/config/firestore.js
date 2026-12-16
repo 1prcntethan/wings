@@ -52,6 +52,7 @@ export async function saveWorkoutLog(uid, workoutData) {
     loggedAt: serverTimestamp(),
   });
   invalidateMonthLogs(uid);
+  touchSquadSummary(uid);
   return docRef.id;
 }
 
@@ -71,6 +72,7 @@ export async function updateWorkoutLog(uid, logId, workoutData) {
   if (durationSec == null) payload.durationSec = deleteField();
   else payload.durationSec = durationSec;
   await updateDoc(doc(db, "users", uid, "workoutLogs", logId), payload);
+  touchSquadSummary(uid);
   invalidateMonthLogs(uid);
 }
 
@@ -204,6 +206,7 @@ export async function deleteWorkoutLog(uid, logId) {
   }
   await deleteDoc(doc(db, "users", uid, "workoutLogs", logId));
   invalidateMonthLogs(uid);
+  touchSquadSummary(uid);
 }
 
 export async function getUserDoc(uid) {
@@ -290,6 +293,7 @@ export async function updateSkill(uid, skillName, progress) {
     [`skills.${skillName}`]: progress,
     updatedAt: serverTimestamp(),
   });
+  touchSquadSummary(uid);
   return true;
 }
 
@@ -336,16 +340,18 @@ export function buildStreakUpdate(data, type) {
 export async function logWorkout(uid, type) {
   const ref = doc(db, "users", uid);
 
-  return runTransaction(db, async (transaction) => {
+  const updates = await runTransaction(db, async (transaction) => {
     const snap = await transaction.get(ref);
     if (!snap.exists()) return null;
 
-    const updates = buildStreakUpdateCore(snap.data(), type, getFitnessDateObject());
-    if (!updates) return null;
+    const next = buildStreakUpdateCore(snap.data(), type, getFitnessDateObject());
+    if (!next) return null;
 
-    transaction.update(ref, updates);
-    return updates;
+    transaction.update(ref, next);
+    return next;
   });
+  if (updates) touchSquadSummary(uid);
+  return updates;
 }
 
 export async function creditWorkoutStreak(uid, workoutDate) {
@@ -427,7 +433,10 @@ export async function updateUsername(uid, username) {
       return { plan, previousPatch, released };
     });
 
-    if (committed.plan.claims.length === 0) return;
+    if (committed.plan.claims.length === 0) {
+      touchSquadSummary(uid);
+      return;
+    }
 
     await runTransaction(db, async (transaction) => {
       for (const claim of committed.plan.claims) {
@@ -439,6 +448,7 @@ export async function updateUsername(uid, username) {
         transaction.set(ref, claim.data);
       }
     });
+    touchSquadSummary(uid);
   } catch (error) {
     if (committed) {
       await updateDoc(userRef, committed.previousPatch).catch(() => {});
@@ -450,11 +460,22 @@ export async function updateUsername(uid, username) {
   }
 }
 
+function touchSquadSummary(uid) {
+  if (!uid) return;
+  import("./squads.js")
+    .then((mod) => mod.scheduleSquadSummarySync(uid))
+    .catch((error) => {
+      reportError(error, { where: "squad-summary" });
+    });
+}
+
 export async function deleteUserDocument(uid) {
   await deleteDoc(doc(db, "users", uid));
 }
 
 export async function deleteAccountData(uid) {
+  const { detachUserFromSquad } = await import("./squads.js");
+  await detachUserFromSquad(uid);
   markDeletingLocal(uid);
   await setDoc(doc(db, "deletions", uid), { deleting: true }, { merge: true });
   await updateDoc(doc(db, "users", uid), { deleting: true });

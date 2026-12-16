@@ -476,3 +476,343 @@ describe("skill progress rules", { concurrency: 1 }, () => {
   });
 
 });
+
+function zeroStats() {
+  return {
+    startDay: "2026-12-03",
+    days: Array(14).fill(0),
+    seconds: Array(14).fill(0),
+    sets: Array(14).fill(0),
+    workouts: Array(14).fill(0),
+  };
+}
+
+function memberBody(uid, username, role, ownerUid) {
+  return {
+    uid,
+    username,
+    role,
+    ownerUid: ownerUid || uid,
+    joinedAt: serverTimestamp(),
+    streak: { current: 0, lastLog: null, lastLogType: null },
+    rp: 0,
+    rank: "unranked",
+    stats: zeroStats(),
+    skillsMastered: 0,
+    skillsUnlocked: 0,
+    syncedAt: serverTimestamp(),
+  };
+}
+
+async function claimName(db, uid, username) {
+  const handle = username.toLowerCase();
+  await assertSucceeds(updateDoc(userDoc(db, uid), {
+    username,
+    usernameLower: handle,
+  }));
+  await assertSucceeds(setDoc(doc(db, "usernames", handle), { uid, username }));
+}
+
+function squadCreate(db, uid, squadId, code, username) {
+  return runTransaction(db, async (transaction) => {
+    transaction.set(doc(db, "squads", squadId), {
+      name: "morning crew",
+      ownerUid: uid,
+      memberCount: 1,
+      maxMembers: 10,
+      inviteCode: code,
+      deleted: false,
+      memberUids: { [uid]: true },
+      removedUid: "",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    transaction.set(doc(db, "squads", squadId, "members", uid), memberBody(uid, username, "owner"));
+    transaction.set(doc(db, "users", uid, "private", "squad"), {
+      squadId,
+      role: "owner",
+      joinedAt: serverTimestamp(),
+    });
+    transaction.set(doc(db, "squadInvites", code), {
+      squadId,
+      squadName: "morning crew",
+      createdBy: uid,
+      createdAt: serverTimestamp(),
+      active: true,
+    });
+  });
+}
+
+describe("squad rules", { concurrency: 1 }, () => {
+  test("an owner can create a squad and strangers cannot list or read members", async () => {
+    const uid = "squad-owner";
+    const db = await createUser(uid);
+    await claimName(db, uid, "Ada");
+    const other = dbFor("squad-stranger");
+    const anon = testEnv.unauthenticatedContext().firestore();
+
+    await assertSucceeds(squadCreate(db, uid, "crew-ada", "crewada1", "Ada"));
+    await assertDenied(getDocs(collection(db, "squads")));
+    await assertDenied(getDocs(collection(db, "squadInvites")));
+    await assertDenied(getDoc(doc(anon, "squadInvites", "crewada1")));
+    await assertDenied(getDoc(doc(other, "squads", "crew-ada", "members", uid)));
+    await assertDenied(getDoc(doc(other, "users", uid, "private", "squad")));
+    await assertSucceeds(getDoc(doc(other, "squadInvites", "crewada1")));
+    const visible = await getDoc(doc(other, "squads", "crew-ada"));
+    assert.equal(visible.data().name, "morning crew");
+    assert.equal(visible.data().memberCount, 1);
+
+    await assertDenied(squadCreate(db, uid, "crew-ada-2", "crewada2", "Ada"));
+  });
+
+  test("a second person can join, then not blow past 10", async () => {
+    const owner = "squad-host";
+    const guest = "squad-guest";
+    const ownerDb = await createUser(owner);
+    const guestDb = await createUser(guest);
+    await claimName(ownerDb, owner, "Host");
+    await claimName(guestDb, guest, "Bea");
+    await assertSucceeds(squadCreate(ownerDb, owner, "crew-host", "hostcode", "Host"));
+
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      const squad = await transaction.get(doc(guestDb, "squads", "crew-host"));
+      const data = squad.data();
+      transaction.set(
+        doc(guestDb, "squads", "crew-host", "members", guest),
+        memberBody(guest, "Bea", "member", owner),
+      );
+      transaction.set(doc(guestDb, "users", guest, "private", "squad"), {
+        squadId: "crew-host",
+        role: "member",
+        joinedAt: serverTimestamp(),
+      });
+      transaction.update(doc(guestDb, "squads", "crew-host"), {
+        memberCount: data.memberCount + 1,
+        memberUids: { ...data.memberUids, [guest]: true },
+        updatedAt: serverTimestamp(),
+      });
+    }));
+
+    const member = await getDoc(doc(guestDb, "squads", "crew-host", "members", owner));
+    assert.equal(member.data().username, "Host");
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const ids = { [owner]: true, [guest]: true };
+      for (let index = 0; index < 8; index += 1) ids[`fill${index}`] = true;
+      await updateDoc(doc(context.firestore(), "squads", "crew-host"), {
+        memberCount: 10,
+        memberUids: ids,
+      });
+    });
+
+    const extra = "squad-extra";
+    const extraDb = await createUser(extra);
+    await claimName(extraDb, extra, "Cyra");
+    await assertDenied(runTransaction(extraDb, async (transaction) => {
+      transaction.set(
+        doc(extraDb, "squads", "crew-host", "members", extra),
+        memberBody(extra, "Cyra", "member", owner),
+      );
+      transaction.set(doc(extraDb, "users", extra, "private", "squad"), {
+        squadId: "crew-host",
+        role: "member",
+        joinedAt: serverTimestamp(),
+      });
+      transaction.update(doc(extraDb, "squads", "crew-host"), {
+        memberCount: 11,
+        memberUids: { [extra]: true },
+        updatedAt: serverTimestamp(),
+      });
+    }));
+  });
+
+  test("summaries stay inside the day caps and only the member writes them", async () => {
+    const uid = "squad-stats";
+    const db = await createUser(uid);
+    await claimName(db, uid, "Stat");
+    await assertSucceeds(squadCreate(db, uid, "crew-stat", "statcode", "Stat"));
+    const member = doc(db, "squads", "crew-stat", "members", uid);
+    const stats = zeroStats();
+    stats.days[13] = 1;
+    stats.workouts[13] = 1;
+    stats.seconds[13] = 1800;
+    stats.sets[13] = 12;
+    await assertSucceeds(updateDoc(member, {
+      username: "Stat",
+      streak: { current: 2, lastLog: "2026-12-16", lastLogType: "workout" },
+      rp: 40,
+      rank: "bronze",
+      stats,
+      skillsMastered: 1,
+      skillsUnlocked: 2,
+      syncedAt: serverTimestamp(),
+    }));
+
+    const tooLong = zeroStats();
+    tooLong.seconds[0] = 28801;
+    tooLong.days[0] = 1;
+    tooLong.workouts[0] = 1;
+    await assertDenied(updateDoc(member, {
+      username: "Stat",
+      streak: { current: 2, lastLog: "2026-12-16", lastLogType: "workout" },
+      rp: 40,
+      rank: "bronze",
+      stats: tooLong,
+      skillsMastered: 1,
+      skillsUnlocked: 2,
+      syncedAt: serverTimestamp(),
+    }));
+
+    const other = dbFor("squad-stats-other");
+    await assertDenied(updateDoc(doc(other, "squads", "crew-stat", "members", uid), {
+      rp: 1000,
+      rank: "ethereal",
+      syncedAt: serverTimestamp(),
+    }));
+  });
+
+  test("the owner can remove, transfer, reset the invite, and delete", async () => {
+    const owner = "squad-boss";
+    const guest = "squad-mate";
+    const ownerDb = await createUser(owner);
+    const guestDb = await createUser(guest);
+    await claimName(ownerDb, owner, "Boss");
+    await claimName(guestDb, guest, "Mate");
+    await assertSucceeds(squadCreate(ownerDb, owner, "crew-boss", "bosscode", "Boss"));
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      const squad = await transaction.get(doc(guestDb, "squads", "crew-boss"));
+      transaction.set(
+        doc(guestDb, "squads", "crew-boss", "members", guest),
+        memberBody(guest, "Mate", "member", owner),
+      );
+      transaction.set(doc(guestDb, "users", guest, "private", "squad"), {
+        squadId: "crew-boss",
+        role: "member",
+        joinedAt: serverTimestamp(),
+      });
+      transaction.update(doc(guestDb, "squads", "crew-boss"), {
+        memberCount: squad.data().memberCount + 1,
+        memberUids: { ...squad.data().memberUids, [guest]: true },
+        updatedAt: serverTimestamp(),
+      });
+    }));
+
+    await assertDenied(runTransaction(ownerDb, async (transaction) => {
+      const squad = await transaction.get(doc(ownerDb, "squads", "crew-boss"));
+      const memberUids = { ...squad.data().memberUids };
+      delete memberUids[owner];
+      transaction.update(doc(ownerDb, "squads", "crew-boss"), {
+        memberCount: squad.data().memberCount - 1,
+        memberUids,
+        removedUid: owner,
+        updatedAt: serverTimestamp(),
+      });
+      transaction.delete(doc(ownerDb, "squads", "crew-boss", "members", owner));
+      transaction.delete(doc(ownerDb, "users", owner, "private", "squad"));
+    }));
+
+    await assertSucceeds(runTransaction(ownerDb, async (transaction) => {
+      const squad = await transaction.get(doc(ownerDb, "squads", "crew-boss"));
+      const memberUids = { ...squad.data().memberUids };
+      delete memberUids[guest];
+      transaction.update(doc(ownerDb, "squads", "crew-boss"), {
+        memberCount: squad.data().memberCount - 1,
+        memberUids,
+        removedUid: guest,
+        updatedAt: serverTimestamp(),
+      });
+      transaction.delete(doc(ownerDb, "squads", "crew-boss", "members", guest));
+    }));
+    await assertSucceeds(deleteDoc(doc(guestDb, "users", guest, "private", "squad")));
+    await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss", "members", owner)));
+
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      const squad = await transaction.get(doc(guestDb, "squads", "crew-boss"));
+      transaction.set(
+        doc(guestDb, "squads", "crew-boss", "members", guest),
+        memberBody(guest, "Mate", "member", owner),
+      );
+      transaction.set(doc(guestDb, "users", guest, "private", "squad"), {
+        squadId: "crew-boss",
+        role: "member",
+        joinedAt: serverTimestamp(),
+      });
+      transaction.update(doc(guestDb, "squads", "crew-boss"), {
+        memberCount: squad.data().memberCount + 1,
+        memberUids: { ...squad.data().memberUids, [guest]: true },
+        updatedAt: serverTimestamp(),
+      });
+    }));
+
+    await assertSucceeds(runTransaction(ownerDb, async (transaction) => {
+      transaction.update(doc(ownerDb, "squads", "crew-boss"), {
+        ownerUid: guest,
+        updatedAt: serverTimestamp(),
+      });
+      transaction.update(doc(ownerDb, "squads", "crew-boss", "members", owner), {
+        role: "member",
+        ownerUid: guest,
+      });
+      transaction.update(doc(ownerDb, "squads", "crew-boss", "members", guest), {
+        role: "owner",
+        ownerUid: guest,
+      });
+      transaction.update(doc(ownerDb, "users", owner, "private", "squad"), { role: "member" });
+    }));
+
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      transaction.update(doc(guestDb, "squads", "crew-boss"), {
+        inviteCode: "newcode1",
+        updatedAt: serverTimestamp(),
+      });
+      transaction.set(doc(guestDb, "squadInvites", "newcode1"), {
+        squadId: "crew-boss",
+        squadName: "morning crew",
+        createdBy: guest,
+        createdAt: serverTimestamp(),
+        active: true,
+      });
+      transaction.delete(doc(guestDb, "squadInvites", "bosscode"));
+    }));
+    const retired = await getDoc(doc(ownerDb, "squadInvites", "bosscode"));
+    assert.equal(retired.exists(), false);
+
+    await assertSucceeds(runTransaction(ownerDb, async (transaction) => {
+      const squad = await transaction.get(doc(ownerDb, "squads", "crew-boss"));
+      const memberUids = { ...squad.data().memberUids };
+      delete memberUids[owner];
+      transaction.update(doc(ownerDb, "squads", "crew-boss"), {
+        memberCount: squad.data().memberCount - 1,
+        memberUids,
+        removedUid: owner,
+        updatedAt: serverTimestamp(),
+      });
+      transaction.delete(doc(ownerDb, "squads", "crew-boss", "members", owner));
+    }));
+    await assertSucceeds(deleteDoc(doc(ownerDb, "users", owner, "private", "squad")));
+
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      transaction.update(doc(guestDb, "squads", "crew-boss"), {
+        name: "evening crew",
+        updatedAt: serverTimestamp(),
+      });
+      transaction.update(doc(guestDb, "squadInvites", "newcode1"), {
+        squadName: "evening crew",
+      });
+    }));
+
+    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
+      transaction.update(doc(guestDb, "squads", "crew-boss"), {
+        deleted: true,
+        memberCount: 0,
+        memberUids: {},
+        removedUid: guest,
+        updatedAt: serverTimestamp(),
+      });
+      transaction.delete(doc(guestDb, "squads", "crew-boss", "members", guest));
+      transaction.delete(doc(guestDb, "squadInvites", "newcode1"));
+    }));
+    await assertSucceeds(deleteDoc(doc(guestDb, "users", guest, "private", "squad")));
+    await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss")));
+  });
+});

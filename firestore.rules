@@ -58,6 +58,46 @@ service cloud.firestore {
         && request.resource.data.deleting == true;
       allow delete: if false;
     }
+
+    // Squads are invite-only. memberUids and removedUid let a join, leave,
+    // or removal change the count by one member and no one else. Friends
+    // read summaries, never workout logs. users/{uid} rules stay untouched.
+    match /squads/{squadId} {
+      allow get: if isSignedIn() && resource.data.deleted == false && (
+        exists(/databases/$(database)/documents/squads/$(squadId)/members/$(request.auth.uid))
+        || inviteActive(database, resource.data.inviteCode, squadId)
+      );
+      allow list: if false;
+      allow create: if isSquadCreate(squadId);
+      allow update: if squadUpdate();
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isSignedIn() && (
+          request.auth.uid == uid
+          || exists(/databases/$(database)/documents/squads/$(squadId)/members/$(request.auth.uid))
+        );
+        allow create: if isMemberCreate(squadId, uid, database);
+        allow update: if isSummaryUpdate(squadId, uid, database);
+        allow update: if isRoleHandoff(squadId, uid, database);
+        allow delete: if isMemberDelete(squadId, uid, database);
+      }
+    }
+
+    match /squadInvites/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isInviteCreate(code, database);
+      allow update: if isInviteRename(code, database);
+      allow delete: if isInviteDelete(code, database);
+    }
+
+    match /users/{uid}/private/squad {
+      allow read: if isOwner(uid);
+      allow create: if isPointerCreate(uid);
+      allow update: if isPointerRole(uid, database);
+      allow delete: if isPointerDelete(uid, database);
+    }
   }
 }
 
@@ -473,4 +513,445 @@ function narrow(start, end, keys, changed) {
   return mid > start && changed.hasAny(keys[start:mid])
     ? [start, mid]
     : [mid, end];
+}
+
+function squadPath(database, squadId) {
+  return /databases/$(database)/documents/squads/$(squadId);
+}
+
+function memberPath(database, squadId, uid) {
+  return /databases/$(database)/documents/squads/$(squadId)/members/$(uid);
+}
+
+function pointerPath(database, uid) {
+  return /databases/$(database)/documents/users/$(uid)/private/squad;
+}
+
+function invitePath(database, code) {
+  return /databases/$(database)/documents/squadInvites/$(code);
+}
+
+function validSquadName(name) {
+  return name is string
+    && name.size() >= 2
+    && name.size() <= 30
+    && name.matches('^[A-Za-z0-9][A-Za-z0-9 _-]{1,29}$')
+    && !name.matches('.*  .*')
+    && !name.matches('.* $');
+}
+
+function isInviteCode(code) {
+  return code is string && code.matches('^[a-z0-9]{8}$');
+}
+
+function inviteActive(database, code, squadId) {
+  let path = invitePath(database, code);
+  return isInviteCode(code)
+    && exists(path)
+    && get(path).data.squadId == squadId
+    && get(path).data.active == true;
+}
+
+function sameSquadCore(data) {
+  return data.deleted == false
+    && data.ownerUid == resource.data.ownerUid
+    && data.name == resource.data.name
+    && data.inviteCode == resource.data.inviteCode
+    && data.maxMembers == resource.data.maxMembers
+    && data.createdAt == resource.data.createdAt
+    && data.removedUid == resource.data.removedUid;
+}
+
+function isSquadCreate(squadId) {
+  let data = request.resource.data;
+  return isSignedIn()
+    && squadId is string
+    && data.keys().hasOnly([
+      'name', 'ownerUid', 'memberCount', 'maxMembers', 'inviteCode',
+      'deleted', 'memberUids', 'removedUid', 'createdAt', 'updatedAt'
+    ])
+    && data.ownerUid == request.auth.uid
+    && data.memberCount == 1
+    && data.maxMembers == 10
+    && data.deleted == false
+    && data.removedUid == ''
+    && validSquadName(data.name)
+    && isInviteCode(data.inviteCode)
+    && data.memberUids is map
+    && data.memberUids.size() == 1
+    && data.memberUids.keys().hasOnly([request.auth.uid])
+    && data.memberUids[request.auth.uid] == true
+    && data.createdAt == request.time
+    && data.updatedAt == request.time;
+}
+
+function squadUpdate() {
+  return resource != null && (
+    joinStep()
+    || leaveStep()
+    || ownerRemoveStep()
+    || ownerTransfer()
+    || ownerRename()
+    || inviteReset()
+    || ownerSoftDelete()
+  );
+}
+
+function ownerRename() {
+  let data = request.resource.data;
+  return isSignedIn()
+    && resource.data.ownerUid == request.auth.uid
+    && data.name != resource.data.name
+    && resource.data.deleted == false
+    && data.deleted == false
+    && validSquadName(data.name)
+    && data.ownerUid == resource.data.ownerUid
+    && data.memberCount == resource.data.memberCount
+    && data.maxMembers == resource.data.maxMembers
+    && data.inviteCode == resource.data.inviteCode
+    && data.removedUid == resource.data.removedUid
+    && data.createdAt == resource.data.createdAt
+    && data.memberUids.size() == resource.data.memberUids.size()
+    && data.updatedAt == request.time;
+}
+
+function inviteReset() {
+  let data = request.resource.data;
+  return isSignedIn()
+    && resource.data.ownerUid == request.auth.uid
+    && data.inviteCode != resource.data.inviteCode
+    && isInviteCode(data.inviteCode)
+    && data.deleted == false
+    && resource.data.deleted == false
+    && data.ownerUid == resource.data.ownerUid
+    && data.name == resource.data.name
+    && data.memberCount == resource.data.memberCount
+    && data.maxMembers == resource.data.maxMembers
+    && data.memberUids.size() == resource.data.memberUids.size()
+    && data.removedUid == resource.data.removedUid
+    && data.createdAt == resource.data.createdAt
+    && data.updatedAt == request.time;
+}
+
+function ownerTransfer() {
+  let data = request.resource.data;
+  let nextOwner = data.ownerUid;
+  return isSignedIn()
+    && resource.data.ownerUid == request.auth.uid
+    && nextOwner != request.auth.uid
+    && nextOwner is string
+    && nextOwner.size() > 0
+    && nextOwner.size() <= 128
+    && resource.data.deleted == false
+    && data.deleted == false
+    && resource.data.memberUids[nextOwner] == true
+    && data.memberCount == resource.data.memberCount
+    && data.memberUids.size() == resource.data.memberUids.size()
+    && data.name == resource.data.name
+    && data.inviteCode == resource.data.inviteCode
+    && data.maxMembers == resource.data.maxMembers
+    && data.removedUid == resource.data.removedUid
+    && data.createdAt == resource.data.createdAt
+    && data.updatedAt == request.time;
+}
+
+function joinStep() {
+  let data = request.resource.data;
+  return isSignedIn()
+    && data.memberCount == resource.data.memberCount + 1
+    && data.removedUid == resource.data.removedUid
+    && joinDiff(data);
+}
+
+function joinDiff(data) {
+  return sameSquadCore(data)
+    && resource.data.memberCount < resource.data.maxMembers
+    && data.memberCount <= resource.data.maxMembers
+    && !resource.data.memberUids.keys().hasAny([request.auth.uid])
+    && data.memberUids[request.auth.uid] == true
+    && data.memberUids.size() == resource.data.memberUids.size() + 1
+    && data.updatedAt == request.time;
+}
+
+function leaveStep() {
+  let data = request.resource.data;
+  return isSignedIn()
+    && resource.data.ownerUid != request.auth.uid
+    && data.memberCount == resource.data.memberCount - 1
+    && data.removedUid == request.auth.uid
+    && leaveDiff(data);
+}
+
+function leaveDiff(data) {
+  return resource.data.deleted == false
+    && data.deleted == false
+    && data.ownerUid == resource.data.ownerUid
+    && data.name == resource.data.name
+    && data.inviteCode == resource.data.inviteCode
+    && data.maxMembers == resource.data.maxMembers
+    && data.createdAt == resource.data.createdAt
+    && data.memberCount >= 0
+    && resource.data.memberUids[request.auth.uid] == true
+    && !data.memberUids.keys().hasAny([request.auth.uid])
+    && data.memberUids.size() == resource.data.memberUids.size() - 1
+    && data.updatedAt == request.time;
+}
+
+function ownerRemoveStep() {
+  let data = request.resource.data;
+  let gone = data.removedUid;
+  return isSignedIn()
+    && resource.data.ownerUid == request.auth.uid
+    && gone != request.auth.uid
+    && data.memberCount == resource.data.memberCount - 1
+    && ownerRemoveDiff(data, gone);
+}
+
+function ownerRemoveDiff(data, gone) {
+  return resource.data.deleted == false
+    && data.deleted == false
+    && data.ownerUid == resource.data.ownerUid
+    && data.name == resource.data.name
+    && data.inviteCode == resource.data.inviteCode
+    && data.maxMembers == resource.data.maxMembers
+    && data.createdAt == resource.data.createdAt
+    && gone is string
+    && gone.size() > 0
+    && gone.size() <= 128
+    && resource.data.memberUids[gone] == true
+    && !data.memberUids.keys().hasAny([gone])
+    && data.memberUids.size() == resource.data.memberUids.size() - 1
+    && data.memberCount >= 0
+    && data.updatedAt == request.time;
+}
+
+function ownerSoftDelete() {
+  let data = request.resource.data;
+  return isSignedIn()
+    && resource.data.ownerUid == request.auth.uid
+    && data.deleted == true
+    && resource.data.deleted == false
+    && resource.data.memberCount == 1
+    && data.memberCount == 0
+    && resource.data.memberUids.keys().hasOnly([request.auth.uid])
+    && data.memberUids.size() == 0
+    && data.ownerUid == resource.data.ownerUid
+    && data.name == resource.data.name
+    && data.inviteCode == resource.data.inviteCode
+    && data.maxMembers == resource.data.maxMembers
+    && data.createdAt == resource.data.createdAt
+    && data.removedUid == request.auth.uid
+    && data.updatedAt == request.time;
+}
+
+function rankMatches(rp, rank) {
+  return (rp == 0 && rank == 'unranked')
+    || (rp >= 1 && rp <= 119 && rank == 'bronze')
+    || (rp >= 120 && rp <= 259 && rank == 'silver')
+    || (rp >= 260 && rp <= 429 && rank == 'gold')
+    || (rp >= 430 && rp <= 629 && rank == 'platinum')
+    || (rp >= 630 && rp <= 799 && rank == 'diamond')
+    || (rp >= 800 && rp <= 919 && rank == 'ascendant')
+    || (rp >= 920 && rp <= 1000 && rank == 'ethereal');
+}
+
+function streakBounds(streak) {
+  return streak is map
+    && streak.keys().hasOnly(['current', 'lastLog', 'lastLogType'])
+    && streak.current is int
+    && streak.current >= 0
+    && streak.current <= 20000
+    && (streak.lastLog == null || (
+      streak.lastLog is string && streak.lastLog.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    ))
+    && (streak.lastLogType == null || streak.lastLogType in ['workout', 'rest']);
+}
+
+function statsBounds(stats) {
+  return stats is map
+    && stats.keys().hasOnly(['startDay', 'days', 'seconds', 'sets', 'workouts'])
+    && stats.startDay is string
+    && stats.startDay.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && stats.days is list
+    && stats.seconds is list
+    && stats.sets is list
+    && stats.workouts is list
+    && stats.days.size() == 14
+    && stats.seconds.size() == 14
+    && stats.sets.size() == 14
+    && stats.workouts.size() == 14
+    && stats.days[0] >= 0 && stats.days[0] <= 1
+    && stats.seconds[0] >= 0 && stats.seconds[0] <= 28800
+    && stats.sets[0] >= 0 && stats.sets[0] <= 120
+    && stats.workouts[0] >= 0 && stats.workouts[0] <= 20
+    && stats.days[13] >= 0 && stats.days[13] <= 1
+    && stats.seconds[13] >= 0 && stats.seconds[13] <= 28800
+    && stats.sets[13] >= 0 && stats.sets[13] <= 120
+    && stats.workouts[13] >= 0 && stats.workouts[13] <= 20;
+}
+
+function summaryBounds(data) {
+  return data.keys().hasOnly([
+      'uid', 'username', 'role', 'ownerUid', 'joinedAt',
+      'streak', 'rp', 'rank', 'stats',
+      'skillsMastered', 'skillsUnlocked', 'syncedAt'
+    ])
+    && data.role in ['owner', 'member']
+    && data.ownerUid is string
+    && data.ownerUid.size() > 0
+    && data.ownerUid.size() <= 128
+    && data.syncedAt == request.time
+    && data.rp is int
+    && data.rp >= 0
+    && data.rp <= 1000
+    && data.rank is string
+    && rankMatches(data.rp, data.rank)
+    && data.skillsMastered is int
+    && data.skillsUnlocked is int
+    && data.skillsMastered >= 0
+    && data.skillsUnlocked >= 0
+    && data.skillsMastered <= 120
+    && data.skillsUnlocked <= 120
+    && data.skillsMastered <= data.skillsUnlocked
+    && streakBounds(data.streak)
+    && statsBounds(data.stats);
+}
+
+function usernameMatches() {
+  return request.resource.data.username is string
+    && isDisplayName(request.resource.data.username);
+}
+
+function isMemberCreate(squadId, uid, database) {
+  let data = request.resource.data;
+  let pointer = pointerPath(database, uid);
+  return isOwner(uid)
+    && data.uid == uid
+    && (data.role == 'owner' || data.role == 'member')
+    && data.joinedAt == request.time
+    && summaryBounds(data)
+    && usernameMatches()
+    && !exists(pointer)
+    && existsAfter(pointer)
+    && getAfter(pointer).data.squadId == squadId
+    && getAfter(pointer).data.role == data.role;
+}
+
+function isSummaryUpdate(squadId, uid, database) {
+  let data = request.resource.data;
+  return isOwner(uid)
+    && resource.data.uid == uid
+    && data.uid == uid
+    && data.role == resource.data.role
+    && data.ownerUid == resource.data.ownerUid
+    && data.joinedAt == resource.data.joinedAt
+    && summaryBounds(data)
+    && usernameMatches();
+}
+
+function isRoleHandoff(squadId, uid, database) {
+  return resource != null
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'ownerUid'])
+    && roleHandoff(squadId, uid, database);
+}
+
+function roleHandoff(squadId, uid, database) {
+  let squad = squadPath(database, squadId);
+  let nextOwner = getAfter(squad).data.ownerUid;
+  let data = request.resource.data;
+  let stampOk = data.ownerUid == resource.data.ownerUid || data.ownerUid == nextOwner;
+  return get(squad).data.deleted == false
+    && stampOk
+    && (
+      (uid == request.auth.uid
+        && resource.data.role == 'owner'
+        && data.role == 'member'
+        && get(squad).data.ownerUid == request.auth.uid
+        && nextOwner != request.auth.uid)
+      || (uid == nextOwner
+        && uid != request.auth.uid
+        && resource.data.role == 'member'
+        && data.role == 'owner'
+        && get(squad).data.ownerUid == request.auth.uid)
+      || (uid != request.auth.uid
+        && data.role == resource.data.role
+        && data.ownerUid == nextOwner
+        && data.ownerUid != resource.data.ownerUid
+        && get(squad).data.ownerUid == request.auth.uid)
+    );
+}
+
+function isMemberDelete(squadId, uid, database) {
+  return isOwner(uid)
+    || (isSignedIn()
+      && request.auth.uid != uid
+      && resource.data.ownerUid == request.auth.uid);
+}
+
+function isInviteCreate(code, database) {
+  let data = request.resource.data;
+  return isSignedIn()
+    && isInviteCode(code)
+    && data.keys().hasOnly(['squadId', 'squadName', 'createdBy', 'createdAt', 'active'])
+    && data.active == true
+    && data.createdBy == request.auth.uid
+    && data.createdAt == request.time
+    && data.squadId is string
+    && validSquadName(data.squadName);
+}
+
+function isInviteRename(code, database) {
+  let data = request.resource.data;
+  let squad = squadPath(database, resource.data.squadId);
+  return isSignedIn()
+    && isInviteCode(code)
+    && get(squad).data.ownerUid == request.auth.uid
+    && data.diff(resource.data).affectedKeys().hasOnly(['squadName'])
+    && validSquadName(data.squadName)
+    && getAfter(squad).data.name == data.squadName
+    && data.squadId == resource.data.squadId
+    && data.active == resource.data.active
+    && data.createdBy == resource.data.createdBy
+    && data.createdAt == resource.data.createdAt;
+}
+
+function isInviteDelete(code, database) {
+  return isSignedIn()
+    && isInviteCode(code)
+    && get(squadPath(database, resource.data.squadId)).data.ownerUid == request.auth.uid;
+}
+
+function isPointerCreate(uid) {
+  let data = request.resource.data;
+  return isOwner(uid)
+    && data.keys().hasOnly(['squadId', 'role', 'joinedAt'])
+    && data.squadId is string
+    && data.squadId.size() > 0
+    && data.squadId.size() <= 128
+    && data.role in ['owner', 'member']
+    && data.joinedAt == request.time;
+}
+
+function isPointerRole(uid, database) {
+  return resource != null && pointerRole(uid, database);
+}
+
+function pointerRole(uid, database) {
+  let data = request.resource.data;
+  return isOwner(uid)
+    && data.squadId == resource.data.squadId
+    && data.joinedAt == resource.data.joinedAt
+    && data.role in ['owner', 'member']
+    && data.role != resource.data.role;
+}
+
+function isPointerDelete(uid, database) {
+  return resource != null && pointerDelete(uid, database);
+}
+
+function pointerDelete(uid, database) {
+  let squadId = resource.data.squadId;
+  return isOwner(uid)
+    && squadId is string
+    && !exists(memberPath(database, squadId, uid));
 }
