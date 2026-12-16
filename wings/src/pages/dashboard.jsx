@@ -21,6 +21,8 @@ import { inProgressReached } from "../utilites/skillgroups.js";
 import { weekDots } from "../utilites/streakweek.js";
 import { DRAFT_KEY, normalizeWorkoutLog, parseDraft } from "../utilites/livesession.js";
 import { loadDesignPreview } from "../utilites/designpreview.js";
+import { readPendingSquadCode } from "../config/squads.js";
+import { SquadCard } from "../components/squadcard.jsx";
 import {
   formatLogDateCompact,
   formatTrainedTime,
@@ -122,6 +124,13 @@ export function Dashboard() {
       setDraft(null);
     }
   }, []);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const pendingCode = readPendingSquadCode();
+    if (!pendingCode) return;
+    navigate(`/squad/join/${pendingCode}`, { replace: true });
+  }, [currentUser, navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -515,25 +524,7 @@ export function Dashboard() {
 
             </div>
             <div className="dash-col">
-            <section className="dash-block dash-squad-block" aria-label="Squad, coming soon">
-              <div className="dash-kicker">
-                <span>squad</span>
-              </div>
-              <div className="dash-card dash-squad">
-              <div className="dash-squad-inner">
-                <div className="dash-faces" aria-hidden="true">
-                  <span>?</span>
-                  <span>?</span>
-                  <span>?</span>
-                </div>
-                <div className="dash-squad-text">
-                  <h2>train with friends</h2>
-                  <p className="dash-squad-copy">compare streaks &amp; ranks</p>
-                </div>
-                <span className="dash-soon">coming soon</span>
-              </div>
-              </div>
-            </section>
+            <SquadCard key={currentUser?.uid || "signed-out"} uid={currentUser?.uid} />
 
             <section className="dash-block dash-learn-block">
               <div className="dash-kicker">
