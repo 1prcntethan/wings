@@ -1,14 +1,18 @@
 .avatar {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  box-sizing: border-box;
   width: 48px;
   height: 48px;
+  padding: 0;
   overflow: hidden;
   border-radius: 50%;
   border: 1px solid #333333;
   background: #1b1b1b;
   color: #f3f3f3;
+  line-height: 0;
 }
 
 .avatar--sm {
@@ -27,14 +31,15 @@
 }
 
 .avatar img {
-  /* The skill badge has a light ring outside the dark disc (570 / 480). */
-  width: 118.75%;
-  height: 118.75%;
-  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
   display: block;
 }
 
 .avatar__letters {
+  display: block;
   font-family: "Fira Sans", sans-serif;
   font-weight: 400;
   line-height: 1;
