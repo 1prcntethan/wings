@@ -93,11 +93,11 @@ describe("squad summaries", () => {
     const summary = buildMemberSummary({
       username: "Ada",
       role: "member",
-      user: { avatarId: "manna", skills: {}, streak: { current: 0, lastLog: null } },
+      user: { avatarId: "pull-up", skills: {}, streak: { current: 0, lastLog: null } },
       logs: [],
       todayKey: TODAY,
     });
-    assert.equal(summary.avatarId, "manna");
+    assert.equal(summary.avatarId, "pull-up");
     const initials = buildMemberSummary({
       username: "Ada",
       role: "member",

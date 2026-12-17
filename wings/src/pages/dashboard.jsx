@@ -148,7 +148,7 @@ export function Dashboard() {
         const logs = preview.previewWorkoutLogs(today);
         const bounds = monthBounds(today.getFullYear(), today.getMonth());
         setUsername("Ethan");
-        setAvatarId("manna");
+        setAvatarId("handstand");
         setUserSkills(preview.previewSkills);
         setStreak({ current: 12, longest: 31, lastLog: formatDate(yesterday) });
         setRestDays([formatDate(yesterday)]);

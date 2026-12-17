@@ -209,7 +209,7 @@ function isUsernameUpdate(database) {
 function isAvatarId(value) {
   return value is string
     && value.size() <= 32
-    && value.matches('^(|initials|bronze|silver|gold|platinum|diamond|ascendant|ethereal|manna|pistol|vsit|oahs|assist-pistol|isit|flag)$');
+    && value.matches('^(|initials|push-up|tuck-planche|adv-tuck-planche|straddle-planche|full-planche|pull-up|muscle-up|one-arm-pull-up|tuck-front-lever|adv-tuck-front-lever|straddle-front-lever|half-lay-front-lever|full-front-lever|handstand|hspu|one-arm-handstand|oa-flag|l-sit|pistol-squat|squat)$');
 }
 
 function isAvatarUpdate() {

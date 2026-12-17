@@ -43,7 +43,7 @@ Most fitness apps are built around gym equipment and generic programming. WINGS 
 - Skill tree as a map or a list, plus tutorials with progressions and creator videos
 - Learn hub and training guides, including Gym vs Calisthenics, Full-body vs Split, Rest & Recovery, and General Nutrition
 - Unique usernames, account settings, and account deletion
-- Preset profile pictures, with initials until you pick one
+- Preset skill profile pictures, with initials until you pick one
 - Phone layout with bottom tabs, offline use, and an update toast when a new version is ready
 
 ## Tech stack

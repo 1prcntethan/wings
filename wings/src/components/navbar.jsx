@@ -31,7 +31,7 @@ const Navbar = () => {
   const preview = designPreviewRequested();
   const signedIn = Boolean(currentUser) || preview;
   const [profile, setProfile] = useState(() => (
-    preview ? { username: "Ethan", avatarId: "manna" } : null
+    preview ? { username: "Ethan", avatarId: "handstand" } : null
   ));
 
   useEffect(() => {

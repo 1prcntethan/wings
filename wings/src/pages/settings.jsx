@@ -71,7 +71,7 @@ export function Settings() {
     if (previewing) {
       setSavedName("Ethan");
       setDraft("Ethan");
-      setSavedAvatar("manna");
+      setSavedAvatar("handstand");
       setProfileStatus("ready");
       return undefined;
     }

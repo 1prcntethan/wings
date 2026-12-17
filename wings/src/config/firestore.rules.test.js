@@ -467,22 +467,25 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     const db = await createUser(uid);
     const other = dbFor("avatar-other");
 
-    await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "manna" }, { merge: true }));
+    await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "handstand" }, { merge: true }));
     await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "initials" }, { merge: true }));
     await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "" }, { merge: true }));
-    await assertSucceeds(updateDoc(userDoc(db, uid), { avatarId: "assist-pistol" }));
+    await assertSucceeds(updateDoc(userDoc(db, uid), { avatarId: "pistol-squat" }));
 
     await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "not-a-preset" }));
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "gold" }));
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "manna" }));
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "bronze" }));
     await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "a".repeat(33) }));
     await assertDenied(updateDoc(userDoc(db, uid), { avatarId: 4 }));
     await assertDenied(updateDoc(userDoc(db, uid), {
-      avatarId: "gold",
+      avatarId: "push-up",
       email: "other@example.com",
     }));
-    await assertDenied(updateDoc(userDoc(other, uid), { avatarId: "gold" }));
+    await assertDenied(updateDoc(userDoc(other, uid), { avatarId: "push-up" }));
 
     const saved = await getDoc(userDoc(db, uid));
-    assert.equal(saved.data().avatarId, "assist-pistol");
+    assert.equal(saved.data().avatarId, "pistol-squat");
     assert.equal(saved.data().email, `${uid}@example.com`);
   });
 
@@ -599,9 +602,9 @@ describe("squad rules", { concurrency: 1 }, () => {
     const uid = "squad-picture";
     const db = await createUser(uid);
     await claimName(db, uid, "Pict");
-    await assertSucceeds(squadCreate(db, uid, "crew-pict", "pictcode", "Pict", "gold"));
+    await assertSucceeds(squadCreate(db, uid, "crew-pict", "pictcode", "Pict", "handstand"));
     const member = await getDoc(doc(db, "squads", "crew-pict", "members", uid));
-    assert.equal(member.data().avatarId, "gold");
+    assert.equal(member.data().avatarId, "handstand");
 
     const bad = "squad-picture-bad";
     const badDb = await createUser(bad);
@@ -721,7 +724,7 @@ describe("squad rules", { concurrency: 1 }, () => {
     }));
 
     await assertSucceeds(updateDoc(member, {
-      avatarId: "manna",
+      avatarId: "l-sit",
       syncedAt: serverTimestamp(),
     }));
     await assertSucceeds(updateDoc(member, {

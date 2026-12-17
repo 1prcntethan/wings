@@ -1,21 +1,29 @@
 // Preset profile pictures. The ids here must match isAvatarId() in
 // firestore.rules. "" and "initials" both mean the letter fallback.
+// Artwork is the existing skill drawing, copied out so these pages can load
+// an image instead of the drawing module. Iron cross has no drawing yet.
 
 export const AVATAR_PRESETS = [
-  { id: "bronze", label: "bronze", src: "bronze.svg" },
-  { id: "silver", label: "silver", src: "silver.svg" },
-  { id: "gold", label: "gold", src: "gold.svg" },
-  { id: "platinum", label: "platinum", src: "platinum.svg" },
-  { id: "diamond", label: "diamond", src: "diamond.svg" },
-  { id: "ascendant", label: "ascendant", src: "ascended.svg" },
-  { id: "ethereal", label: "ethereal", src: "ethereal.svg" },
-  { id: "manna", label: "manna", src: "manna.svg" },
-  { id: "pistol", label: "pistol", src: "skills/pistol-squat.svg" },
-  { id: "vsit", label: "v-sit", src: "skills/v-sit.svg" },
-  { id: "oahs", label: "handstand", src: "skills/assisted-oahs.svg" },
-  { id: "assist-pistol", label: "assist pistol", src: "skills/assisted-pistol-squat.svg" },
-  { id: "isit", label: "i-sit", src: "skills/i-sit.svg" },
-  { id: "flag", label: "flag", src: "skills/oa-flag.svg" },
+  { id: "push-up", label: "push-up", src: "/avatars/push-up.svg" },
+  { id: "tuck-planche", label: "tuck planche", src: "/avatars/tuck-planche.svg" },
+  { id: "adv-tuck-planche", label: "adv tuck planche", src: "/avatars/adv-tuck-planche.svg" },
+  { id: "straddle-planche", label: "straddle planche", src: "/avatars/straddle-planche.svg" },
+  { id: "full-planche", label: "full planche", src: "/avatars/full-planche.svg" },
+  { id: "pull-up", label: "pull-up", src: "/avatars/pull-up.svg" },
+  { id: "muscle-up", label: "muscle-up", src: "/avatars/muscle-up.svg" },
+  { id: "one-arm-pull-up", label: "one arm pull-up", src: "/avatars/one-arm-pull-up.svg" },
+  { id: "tuck-front-lever", label: "tuck front lever", src: "/avatars/tuck-front-lever.svg" },
+  { id: "adv-tuck-front-lever", label: "adv tuck front lever", src: "/avatars/adv-tuck-front-lever.svg" },
+  { id: "straddle-front-lever", label: "straddle front lever", src: "/avatars/straddle-front-lever.svg" },
+  { id: "half-lay-front-lever", label: "half lay front lever", src: "/avatars/half-lay-front-lever.svg" },
+  { id: "full-front-lever", label: "full front lever", src: "/avatars/full-front-lever.svg" },
+  { id: "handstand", label: "handstand", src: "/avatars/handstand.svg" },
+  { id: "hspu", label: "hspu", src: "/avatars/hspu.svg" },
+  { id: "one-arm-handstand", label: "one arm handstand", src: "/avatars/one-arm-handstand.svg" },
+  { id: "oa-flag", label: "one arm flag", src: "/avatars/oa-flag.svg" },
+  { id: "l-sit", label: "l-sit", src: "/avatars/l-sit.svg" },
+  { id: "pistol-squat", label: "pistol squat", src: "/avatars/pistol-squat.svg" },
+  { id: "squat", label: "squat", src: "/avatars/squat.svg" },
 ];
 
 export const AVATAR_OPTIONS = [
