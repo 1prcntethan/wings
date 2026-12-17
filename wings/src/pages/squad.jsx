@@ -237,6 +237,7 @@ export function Squad() {
                       key={id}
                       place={index + 1}
                       username={member.username}
+                      avatarId={member.avatarId}
                       rankName={member.rank}
                       days={line.days}
                       minutes={line.minutes}

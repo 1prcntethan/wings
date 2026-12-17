@@ -462,6 +462,30 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     assert.equal(profile.data().usernameLower, "nova");
   });
 
+  test("a profile picture is a short preset id and nothing else changes with it", async () => {
+    const uid = "avatar-owner";
+    const db = await createUser(uid);
+    const other = dbFor("avatar-other");
+
+    await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "manna" }, { merge: true }));
+    await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "initials" }, { merge: true }));
+    await assertSucceeds(setDoc(userDoc(db, uid), { avatarId: "" }, { merge: true }));
+    await assertSucceeds(updateDoc(userDoc(db, uid), { avatarId: "assist-pistol" }));
+
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "not-a-preset" }));
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: "a".repeat(33) }));
+    await assertDenied(updateDoc(userDoc(db, uid), { avatarId: 4 }));
+    await assertDenied(updateDoc(userDoc(db, uid), {
+      avatarId: "gold",
+      email: "other@example.com",
+    }));
+    await assertDenied(updateDoc(userDoc(other, uid), { avatarId: "gold" }));
+
+    const saved = await getDoc(userDoc(db, uid));
+    assert.equal(saved.data().avatarId, "assist-pistol");
+    assert.equal(saved.data().email, `${uid}@example.com`);
+  });
+
   test("a deleting profile cannot change skills and the tombstone is private", async () => {
     const uid = "deleting-owner";
     const db = await createUser(uid);
@@ -487,8 +511,8 @@ function zeroStats() {
   };
 }
 
-function memberBody(uid, username, role, ownerUid) {
-  return {
+function memberBody(uid, username, role, ownerUid, avatarId) {
+  const body = {
     uid,
     username,
     role,
@@ -503,6 +527,8 @@ function memberBody(uid, username, role, ownerUid) {
     skillsUnlocked: 0,
     syncedAt: serverTimestamp(),
   };
+  if (avatarId !== undefined) body.avatarId = avatarId;
+  return body;
 }
 
 async function claimName(db, uid, username) {
@@ -514,7 +540,7 @@ async function claimName(db, uid, username) {
   await assertSucceeds(setDoc(doc(db, "usernames", handle), { uid, username }));
 }
 
-function squadCreate(db, uid, squadId, code, username) {
+function squadCreate(db, uid, squadId, code, username, avatarId) {
   return runTransaction(db, async (transaction) => {
     transaction.set(doc(db, "squads", squadId), {
       name: "morning crew",
@@ -528,7 +554,10 @@ function squadCreate(db, uid, squadId, code, username) {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    transaction.set(doc(db, "squads", squadId, "members", uid), memberBody(uid, username, "owner"));
+    transaction.set(
+      doc(db, "squads", squadId, "members", uid),
+      memberBody(uid, username, "owner", uid, avatarId),
+    );
     transaction.set(doc(db, "users", uid, "private", "squad"), {
       squadId,
       role: "owner",
@@ -564,6 +593,21 @@ describe("squad rules", { concurrency: 1 }, () => {
     assert.equal(visible.data().memberCount, 1);
 
     await assertDenied(squadCreate(db, uid, "crew-ada-2", "crewada2", "Ada"));
+  });
+
+  test("a new member stores a preset picture and not a free-form one", async () => {
+    const uid = "squad-picture";
+    const db = await createUser(uid);
+    await claimName(db, uid, "Pict");
+    await assertSucceeds(squadCreate(db, uid, "crew-pict", "pictcode", "Pict", "gold"));
+    const member = await getDoc(doc(db, "squads", "crew-pict", "members", uid));
+    assert.equal(member.data().avatarId, "gold");
+
+    const bad = "squad-picture-bad";
+    const badDb = await createUser(bad);
+    await claimName(badDb, bad, "Nope");
+    await assertDenied(squadCreate(badDb, bad, "crew-bad", "badcode1", "Nope", "not-a-preset"));
+    await assertDenied(squadCreate(badDb, bad, "crew-long", "longcode", "Nope", "a".repeat(33)));
   });
 
   test("a second person can join, then not blow past 10", async () => {
@@ -675,6 +719,29 @@ describe("squad rules", { concurrency: 1 }, () => {
       totalRP: 1001,
       syncedAt: serverTimestamp(),
     }));
+
+    await assertSucceeds(updateDoc(member, {
+      avatarId: "manna",
+      syncedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(member, {
+      avatarId: "initials",
+      syncedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(member, {
+      avatarId: "",
+      syncedAt: serverTimestamp(),
+    }));
+    await assertDenied(updateDoc(member, {
+      avatarId: "not-a-preset",
+      syncedAt: serverTimestamp(),
+    }));
+    await assertDenied(updateDoc(member, {
+      avatarId: "a".repeat(33),
+      syncedAt: serverTimestamp(),
+    }));
+    const pictured = await getDoc(member);
+    assert.equal(pictured.data().avatarId, "");
   });
 
   test("the owner can remove, transfer, reset the invite, and delete", async () => {

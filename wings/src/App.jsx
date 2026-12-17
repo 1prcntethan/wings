@@ -174,7 +174,18 @@ function App() {
             <Route path="/squad" element={signedIn(<Squad />)} />
             <Route path="/squad/join/:code" element={<SquadJoin />} />
             <Route path="/squad/settings" element={signedIn(<SquadSettings />)} />
-            <Route path="/settings" element={pending ? <Loading /> : currentUser ? <Settings /> : <Navigate to="/" />} />
+            <Route
+              path="/settings"
+              element={
+                preview
+                  ? <Settings />
+                  : pending
+                    ? <Loading />
+                    : currentUser
+                      ? <Settings />
+                      : <Navigate to="/" />
+              }
+            />
             <Route path="/resetpassword" element={guestOnly(<ResetPasswordPage />)} />
 
             <Route path="/training/beginnerguide" element={guidePage(<BeginnerGuide />)} />

@@ -460,6 +460,24 @@ export async function updateUsername(uid, username) {
   }
 }
 
+export async function updateAvatar(uid, avatarId) {
+  const { storedAvatarId } = await import("../utilites/avatars.js");
+  const next = storedAvatarId(avatarId);
+  if (next == null) {
+    throw Object.assign(new Error("Pick one of the profile pictures."), {
+      code: "avatar/invalid",
+    });
+  }
+  await setDoc(doc(db, "users", uid), { avatarId: next }, { merge: true });
+  try {
+    const { syncMemberAvatar } = await import("./squads.js");
+    await syncMemberAvatar(uid, next);
+  } catch (error) {
+    error.avatarSaved = true;
+    throw error;
+  }
+}
+
 function touchSquadSummary(uid) {
   if (!uid) return;
   import("./squads.js")

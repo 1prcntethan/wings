@@ -2,7 +2,8 @@ rules_version = '2';
 
 // Default is deny. A user can read and write only their own account.
 // Rank is not a stored field. Streak can move by at most one day per write.
-// Username is the only profile field a user can change. The case-insensitive
+// Username and avatarId are the profile fields a user can change. avatarId is
+// empty, "initials", or a preset id (max 32 characters). The case-insensitive
 // reservation lives at usernames/{handle} and stores uid plus the display
 // name, never email or progress. The owner can delete their account document
 // and their workout logs.
@@ -18,6 +19,9 @@ service cloud.firestore {
       allow update: if isOwner(uid)
         && resource.data.get('deleting', false) != true
         && isUsernameUpdate(database);
+      allow update: if isOwner(uid)
+        && resource.data.get('deleting', false) != true
+        && isAvatarUpdate();
       allow update: if isOwner(uid)
         && resource.data.get('deleting', false) != true
         && isStreakUpdate();
@@ -200,6 +204,17 @@ function isUsernameUpdate(database) {
       (name == '' && lower == '')
       || (isDisplayName(name) && lower == name.lower())
     );
+}
+
+function isAvatarId(value) {
+  return value is string
+    && value.size() <= 32
+    && value.matches('^(|initials|bronze|silver|gold|platinum|diamond|ascendant|ethereal|manna|pistol|vsit|oahs|assist-pistol|isit|flag)$');
+}
+
+function isAvatarUpdate() {
+  return isAvatarId(request.resource.data.get('avatarId', ''))
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId']);
 }
 
 function isSkillUpdate() {
@@ -792,10 +807,11 @@ function statsBounds(stats) {
 
 function summaryBounds(data) {
   return data.keys().hasOnly([
-      'uid', 'username', 'role', 'ownerUid', 'joinedAt',
+      'uid', 'username', 'avatarId', 'role', 'ownerUid', 'joinedAt',
       'streak', 'rp', 'totalRP', 'rank', 'stats',
       'skillsMastered', 'skillsUnlocked', 'syncedAt'
     ])
+    && isAvatarId(data.get('avatarId', ''))
     && data.role in ['owner', 'member']
     && data.ownerUid is string
     && data.ownerUid.size() > 0

@@ -86,6 +86,34 @@ describe("squad summaries", () => {
     assert.equal(summary.rank, personalRank({ dip: 3 }, summary.streak, TODAY).rank);
     assert.equal(summary.totalRP, summary.rp);
     assert.equal(summary.streak.current, 2);
+    assert.equal(summary.avatarId, "");
+  });
+
+  test("a member summary copies a preset picture", () => {
+    const summary = buildMemberSummary({
+      username: "Ada",
+      role: "member",
+      user: { avatarId: "manna", skills: {}, streak: { current: 0, lastLog: null } },
+      logs: [],
+      todayKey: TODAY,
+    });
+    assert.equal(summary.avatarId, "manna");
+    const initials = buildMemberSummary({
+      username: "Ada",
+      role: "member",
+      user: { avatarId: "initials", skills: {}, streak: { current: 0, lastLog: null } },
+      logs: [],
+      todayKey: TODAY,
+    });
+    assert.equal(initials.avatarId, "initials");
+    const junk = buildMemberSummary({
+      username: "Ada",
+      role: "member",
+      user: { avatarId: "not-a-preset", skills: {}, streak: { current: 0, lastLog: null } },
+      logs: [],
+      todayKey: TODAY,
+    });
+    assert.equal(junk.avatarId, "");
   });
 
   test("an old streak displays as zero", () => {

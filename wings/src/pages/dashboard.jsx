@@ -23,6 +23,7 @@ import { DRAFT_KEY, normalizeWorkoutLog, parseDraft } from "../utilites/livesess
 import { loadDesignPreview } from "../utilites/designpreview.js";
 import { readPendingSquadCode } from "../config/squads.js";
 import { SquadCard } from "../components/squadcard.jsx";
+import { Avatar } from "../components/Avatar.jsx";
 import {
   formatLogDateCompact,
   formatTrainedTime,
@@ -105,6 +106,7 @@ export function Dashboard() {
   const [restCounter, setRestCounter] = useState(0);
   const [streak, setStreak] = useState({ current: 0, longest: 0, lastLog: null });
   const [username, setUsername] = useState("");
+  const [avatarId, setAvatarId] = useState("");
   const [latest, setLatest] = useState(null);
   const [monthStats, setMonthStats] = useState(null);
   const [statsNote, setStatsNote] = useState("");
@@ -146,6 +148,7 @@ export function Dashboard() {
         const logs = preview.previewWorkoutLogs(today);
         const bounds = monthBounds(today.getFullYear(), today.getMonth());
         setUsername("Ethan");
+        setAvatarId("manna");
         setUserSkills(preview.previewSkills);
         setStreak({ current: 12, longest: 31, lastLog: formatDate(yesterday) });
         setRestDays([formatDate(yesterday)]);
@@ -185,6 +188,7 @@ export function Dashboard() {
         setWorkoutCounter(Number(data.workout) || 0);
         setRestCounter(Number(data.rest) || 0);
         setUsername(typeof data.username === "string" ? data.username : "");
+        setAvatarId(typeof data.avatarId === "string" ? data.avatarId : "");
         setLatest(log ? normalizeWorkoutLog(log) : null);
         if (statsResult.ok) {
           setMonthStats(statsResult.stats);
@@ -283,7 +287,6 @@ export function Dashboard() {
   const displayName = (
     username || currentUser?.email?.split("@")[0] || "athlete"
   ).toLowerCase();
-  const initial = displayName.trim().charAt(0).toUpperCase() || "W";
   const dots = weekDots(getFitnessDateObject(), streak, restDays);
   const reached = status === "ready" ? inProgressReached(userSkills || {}) : [];
   const lastDurationLabel = latest ? formatWorkoutDurationLabel(latest.durationSec) : null;
@@ -295,8 +298,8 @@ export function Dashboard() {
         <header className="dash-greet">
           <p className="dash-date">{headingDate(new Date())}</p>
           <h1 className="dash-hello">hey, {displayName}</h1>
-          <Link to="/settings" className="dash-avatar" aria-label="Account">
-            {initial}
+          <Link to="/settings" className="dash-avatar" aria-label="account">
+            <Avatar avatarId={avatarId} name={displayName} size="md" />
           </Link>
         </header>
 

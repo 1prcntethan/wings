@@ -1,11 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./navbar.css";
 import { useAuth } from "../config/auth-context.jsx";
+import { getUserDoc } from "../config/firestore.js";
+import { reportError } from "../config/sentry.js";
 import { useLocation } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { designPreviewRequested } from "../utilites/designpreview.js";
+import { Avatar } from "./Avatar.jsx";
 import { HomeLogo } from "./homelogo.jsx";
 
 const Navbar = () => {
@@ -25,7 +28,35 @@ const Navbar = () => {
   };
 
   const { currentUser } = useAuth();
-  const signedIn = Boolean(currentUser) || designPreviewRequested();
+  const preview = designPreviewRequested();
+  const signedIn = Boolean(currentUser) || preview;
+  const [profile, setProfile] = useState(() => (
+    preview ? { username: "Ethan", avatarId: "manna" } : null
+  ));
+
+  useEffect(() => {
+    if (!currentUser?.uid) return undefined;
+    let cancelled = false;
+    getUserDoc(currentUser.uid)
+      .then((data) => {
+        if (cancelled || !data) return;
+        setProfile({
+          username: typeof data.username === "string" ? data.username : "",
+          avatarId: typeof data.avatarId === "string" ? data.avatarId : "",
+        });
+      })
+      .catch((error) => {
+        reportError(error, { where: "nav-profile" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
+
+  const accountName = profile?.username
+    || currentUser?.email?.split("@")[0]
+    || (preview ? "Ethan" : "");
+  const accountAvatar = profile?.avatarId || "";
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -97,7 +128,13 @@ const Navbar = () => {
         {signedIn ? (
           <div className="navbar__logout--container">
             <button className="logout-button nav-item" onClick={handleAccountClick}>
-              <img src="account_icon.svg" alt="Account" className="account-icon-nav" />
+              <Avatar
+                avatarId={accountAvatar}
+                name={accountName}
+                size="sm"
+                className="account-icon-nav"
+                decorative
+              />
               <div>{accountLabel}</div>
             </button>
           </div>
@@ -168,7 +205,13 @@ const Navbar = () => {
             {currentUser ? (
               <div className="navbar__logout--container">
                 <button className="logout-button nav-item" onClick={handleAccountClick}>
-                  <img src="account_icon.svg" alt="Account" className="account-icon-nav" />
+                  <Avatar
+                    avatarId={accountAvatar}
+                    name={accountName}
+                    size="sm"
+                    className="account-icon-nav"
+                    decorative
+                  />
                   <div>{accountLabel}</div>
                 </button>
               </div>

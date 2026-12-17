@@ -145,8 +145,9 @@ a.settings-button {
 
 .squad-member {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 28px 32px minmax(0, 1fr);
   gap: 8px;
+  align-items: start;
   padding: 12px 0;
   border-top: 1px solid #333333;
 }

@@ -1,3 +1,4 @@
+import { memberAvatarId } from "./avatars.js";
 import { skillRP, skillRPDenominator } from "./skilltorp.js";
 
 export const SQUAD_MAX_MEMBERS = 10;
@@ -404,6 +405,7 @@ export function buildMemberSummary({ username, role, user, logs, todayKey }) {
   const skills = skillCounts(user?.skills);
   return {
     username,
+    avatarId: memberAvatarId(user?.avatarId),
     role,
     streak: copyStreak(user?.streak),
     rp: rank.rp,

@@ -1,8 +1,10 @@
+import { Avatar } from "./Avatar.jsx";
 import { RankMark } from "./rankmark.jsx";
 
 export function MemberRow({
   place,
   username,
+  avatarId,
   rankName,
   note,
   days,
@@ -15,6 +17,7 @@ export function MemberRow({
   return (
     <li className={`squad-member${trainedToday ? " squad-member--today" : ""}`}>
       <span className="squad-place">{place}</span>
+      <Avatar avatarId={avatarId} name={username} size="sm" decorative />
       <div>
         <p className="squad-handle">
           <RankMark name={rankName} />
