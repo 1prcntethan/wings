@@ -172,7 +172,8 @@ export function SquadSettings() {
                       key={id}
                       place={ownerRow ? "★" : "·"}
                       username={member.username}
-                      rank={member.role}
+                      rankName={member.rank}
+                      note={member.role}
                       days={slice.days}
                       minutes={Math.round((slice.seconds || 0) / 60)}
                       streak={displayedStreakValue(member.streak, todayKey)}

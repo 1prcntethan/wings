@@ -4,6 +4,7 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { InviteCard } from "../components/invitecard.jsx";
 import { MemberRow } from "../components/memberrow.jsx";
+import { SquadRankCard } from "../components/squadrank.jsx";
 import { SquadStats } from "../components/squadstats.jsx";
 import { useAuth } from "../config/auth-context.jsx";
 import { formatDate, getFitnessDateObject, getUserDoc } from "../config/firestore.js";
@@ -22,10 +23,12 @@ import {
   normalizeInviteCode,
   normalizeSquadName,
   rankMembers,
+  squadGroupRank,
   squadNameError,
   squadOverview,
   sumWindow,
   thisWeekRange,
+  trainedOnDay,
 } from "../utilites/squadstats.js";
 import "./settings.css";
 import "./squad.css";
@@ -123,6 +126,8 @@ export function Squad() {
   const squad = loaded?.squad || null;
   const members = rankMembers(loaded?.members || [], window, todayKey);
   const overview = squadOverview(loaded?.members || [], window, todayKey);
+  const group = squadGroupRank(loaded?.members || [], todayKey);
+  const trainedToday = members.filter((member) => trainedOnDay(member.stats, todayKey));
   const viewerId = loaded?.uid || uid;
 
   return (
@@ -207,11 +212,16 @@ export function Squad() {
           <>
             <h1 className="squad-title">{squad.name}</h1>
             <p className="squad-lead">
-              {overview.tier} · {squad.memberCount || members.length}/{squad.maxMembers || 10} members
+              {squad.memberCount || members.length}/{squad.maxMembers || 10} members
+            </p>
+            <p className="squad-today-line">
+              {trainedToday.length}/{members.length} trained today
+              {trainedToday.length > 0 ? ` · ${trainedToday.map((member) => member.username).join(", ")}` : ""}
             </p>
             <p className="squad-note">
               <Link to="/squad/settings">manage squad</Link>
             </p>
+            <SquadRankCard group={group} />
             {(preview === "invite" || preview === "home" || squad.inviteCode) && (
               <InviteCard code={squad.inviteCode} squadName={squad.name} canReset={false} />
             )}
@@ -227,10 +237,11 @@ export function Squad() {
                       key={id}
                       place={index + 1}
                       username={member.username}
-                      rank={member.rank}
+                      rankName={member.rank}
                       days={line.days}
                       minutes={line.minutes}
                       streak={line.streak}
+                      trainedToday={trainedOnDay(member.stats, todayKey)}
                       you={id === viewerId}
                     />
                   );

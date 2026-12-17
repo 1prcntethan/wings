@@ -496,6 +496,7 @@ function memberBody(uid, username, role, ownerUid) {
     joinedAt: serverTimestamp(),
     streak: { current: 0, lastLog: null, lastLogType: null },
     rp: 0,
+    totalRP: 0,
     rank: "unranked",
     stats: zeroStats(),
     skillsMastered: 0,
@@ -641,6 +642,7 @@ describe("squad rules", { concurrency: 1 }, () => {
       username: "Stat",
       streak: { current: 2, lastLog: "2026-12-16", lastLogType: "workout" },
       rp: 40,
+      totalRP: 40,
       rank: "bronze",
       stats,
       skillsMastered: 1,
@@ -667,6 +669,10 @@ describe("squad rules", { concurrency: 1 }, () => {
     await assertDenied(updateDoc(doc(other, "squads", "crew-stat", "members", uid), {
       rp: 1000,
       rank: "ethereal",
+      syncedAt: serverTimestamp(),
+    }));
+    await assertDenied(updateDoc(member, {
+      totalRP: 1001,
       syncedAt: serverTimestamp(),
     }));
   });

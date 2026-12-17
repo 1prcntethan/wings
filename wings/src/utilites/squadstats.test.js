@@ -12,10 +12,14 @@ import {
   normalizeSquadName,
   personalRank,
   pickSuccessor,
+  memberTotalRp,
   rankMembers,
+  rankProgress,
+  squadGroupRank,
   squadNameError,
   squadOverview,
   squadTierName,
+  trainedOnDay,
   statsFromLogs,
   summaryNeedsSync,
   thisWeekRange,
@@ -80,6 +84,7 @@ describe("squad summaries", () => {
     assert.equal(summary.skillsMastered, 1);
     assert.equal(summary.skillsUnlocked, 1);
     assert.equal(summary.rank, personalRank({ dip: 3 }, summary.streak, TODAY).rank);
+    assert.equal(summary.totalRP, summary.rp);
     assert.equal(summary.streak.current, 2);
   });
 
@@ -92,11 +97,13 @@ describe("squad summaries", () => {
     const member = {
       stats: { startDay: "2026-12-03" },
       syncedKey: TODAY,
+      totalRP: 0,
     };
     assert.equal(summaryNeedsSync(member, TODAY, false), false);
     assert.equal(summaryNeedsSync(member, TODAY, true), true);
     assert.equal(summaryNeedsSync(member, "2026-12-17", false), true);
-    assert.equal(summaryNeedsSync({ stats: { startDay: "2026-12-02" }, syncedKey: TODAY }, TODAY, false), true);
+    assert.equal(summaryNeedsSync({ stats: { startDay: "2026-12-02" }, syncedKey: TODAY, totalRP: 0 }, TODAY, false), true);
+    assert.equal(summaryNeedsSync({ stats: { startDay: "2026-12-03" }, syncedKey: TODAY }, TODAY, false), true);
   });
 });
 
@@ -172,6 +179,70 @@ describe("squad rank", () => {
     assert.equal(squadTierName(4), "diamond");
     assert.equal(squadTierName(5), "ascendant");
     assert.equal(squadTierName(6), "ethereal");
+  });
+
+  test("group rank mixes average rp and days", () => {
+    const before = new Date(2026, 11, 10, 12, 0);
+    const during = new Date(2026, 11, 15, 12, 0);
+    const quiet = {
+      username: "Quiet",
+      joinedAt: before,
+      totalRP: 0,
+      rp: 0,
+      stats: statsFromLogs([], TODAY),
+    };
+    const active = {
+      username: "Ada",
+      joinedAt: before,
+      totalRP: 1000,
+      stats: statsFromLogs([
+        log("2026-12-14"),
+        log("2026-12-15"),
+        log("2026-12-16"),
+        log("2026-12-17"),
+        log("2026-12-18"),
+        log("2026-12-19"),
+      ], TODAY),
+    };
+    const newbie = {
+      username: "New",
+      joinedAt: during,
+      totalRP: 900,
+      stats: statsFromLogs([], TODAY),
+    };
+    const group = squadGroupRank([quiet, active, newbie], TODAY);
+    assert.equal(group.counted, 2);
+    assert.equal(group.avgRp, 460);
+    assert.equal(group.avgDays, 1.5);
+    assert.equal(memberTotalRp({ rp: 400 }), 400);
+    assert.equal(memberTotalRp({ totalRP: 1000, rp: 10 }), 920);
+    assert.equal(trainedOnDay(active.stats, TODAY), true);
+    assert.equal(trainedOnDay(quiet.stats, TODAY), false);
+    const bothZero = squadGroupRank([quiet], TODAY);
+    assert.equal(bothZero.score, 0);
+    assert.equal(bothZero.name, "unranked");
+    const full = squadGroupRank([{
+      joinedAt: before,
+      totalRP: 920,
+      stats: statsFromLogs([
+        log("2026-12-14"),
+        log("2026-12-15"),
+        log("2026-12-16"),
+        log("2026-12-17"),
+        log("2026-12-18"),
+        log("2026-12-19"),
+      ], "2026-12-20"),
+    }], "2026-12-20");
+    assert.equal(full.score, 920);
+    assert.equal(full.name, "ethereal");
+    assert.equal(rankProgress(0).name, "unranked");
+    assert.equal(rankProgress(1).name, "bronze");
+    assert.equal(rankProgress(120).name, "silver");
+    assert.equal(rankProgress(260).name, "gold");
+    assert.equal(rankProgress(430).name, "platinum");
+    assert.equal(rankProgress(630).name, "diamond");
+    assert.equal(rankProgress(800).name, "ascendant");
+    assert.equal(rankProgress(920).name, "ethereal");
   });
 
   test("ownership passes to the longest-standing member", () => {

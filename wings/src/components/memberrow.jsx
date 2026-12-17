@@ -1,12 +1,27 @@
-export function MemberRow({ place, username, rank, days, minutes, streak, you, children }) {
+import { RankMark } from "./rankmark.jsx";
+
+export function MemberRow({
+  place,
+  username,
+  rankName,
+  note,
+  days,
+  minutes,
+  streak,
+  trainedToday,
+  you,
+  children,
+}) {
   return (
-    <li className="squad-member">
+    <li className={`squad-member${trainedToday ? " squad-member--today" : ""}`}>
       <span className="squad-place">{place}</span>
       <div>
         <p className="squad-handle">
-          {username || "member"}
+          <RankMark name={rankName} />
+          <span>{username || "member"}</span>
           {you ? <small>you</small> : null}
-          {rank ? <small>{rank}</small> : null}
+          {note ? <small>{note}</small> : null}
+          {trainedToday ? <span className="squad-today">today</span> : null}
         </p>
         <p className="squad-meta">
           {days} {days === 1 ? "day" : "days"} · {minutes} min · {streak} day streak

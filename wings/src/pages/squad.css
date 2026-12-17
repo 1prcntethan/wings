@@ -151,6 +151,101 @@ a.settings-button {
   border-top: 1px solid #333333;
 }
 
+.squad-member--today {
+  border-left: 2px solid #b66da3;
+  padding-left: 8px;
+}
+
+.squad-today {
+  padding: 2px 6px;
+  border: 1px solid #b66da3;
+  border-radius: 999px;
+  color: #d7a4cb;
+  font-family: "Fira Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.squad-today-line {
+  margin: 8px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f3f3f3;
+}
+
+.rank-mark {
+  object-fit: contain;
+  flex: none;
+}
+
+.rank-mark--row {
+  width: 28px;
+  height: 28px;
+}
+
+.rank-mark--card {
+  width: 40px;
+  height: 40px;
+}
+
+.rank-mark--badge {
+  width: 64px;
+  height: 64px;
+}
+
+.squad-rank-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.squad-rank-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.squad-rank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.squad-rank h2 {
+  margin: 0;
+  font-family: "Major Mono Display", monospace;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.squad-rank-head p,
+.squad-rank-next {
+  margin: 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  color: #c9c9c9;
+}
+
+.squad-bar {
+  height: 7px;
+  margin: 10px 0 8px;
+  background: #141414;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.squad-bar span {
+  display: block;
+  height: 100%;
+  background: #b66da3;
+}
+
 .squad-member:first-of-type {
   border-top: 0;
 }
@@ -162,6 +257,10 @@ a.settings-button {
 }
 
 .squad-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
   font-family: "Fira Sans", sans-serif;
   font-weight: 400;

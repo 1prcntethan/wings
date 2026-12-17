@@ -338,10 +338,64 @@ export function squadOverview(members, range, todayKey) {
 
 export function summaryNeedsSync(member, todayKey, dirty) {
   if (dirty || !member?.stats) return true;
+  if (typeof member.totalRP !== "number") return true;
   const { startDay } = summaryWindow(todayKey);
   if (member.stats.startDay !== startDay) return true;
   const syncedKey = member.syncedKey || "";
   return syncedKey !== todayKey;
+}
+
+export function memberTotalRp(member) {
+  const raw = typeof member?.totalRP === "number" ? member.totalRP : Number(member?.rp);
+  if (!Number.isFinite(raw)) return 0;
+  return Math.min(920, Math.max(0, raw));
+}
+
+export function trainedOnDay(stats, dayKey) {
+  if (!stats || !DAY_PATTERN.test(stats.startDay) || !DAY_PATTERN.test(dayKey)) return false;
+  for (let index = 0; index < SUMMARY_DAYS; index += 1) {
+    if (shiftDayKey(stats.startDay, index) !== dayKey) continue;
+    return stats.days?.[index] === 1;
+  }
+  return false;
+}
+
+export function rankProgress(score) {
+  const value = clampInt(score, 920);
+  if (value >= 920) return { name: "ethereal", min: 920, max: 920, next: "", until: null, score: value };
+  if (value >= 800) return { name: "ascendant", min: 800, max: 920, next: "ethereal", until: 920 - value, score: value };
+  if (value >= 630) return { name: "diamond", min: 630, max: 800, next: "ascendant", until: 800 - value, score: value };
+  if (value >= 430) return { name: "platinum", min: 430, max: 630, next: "diamond", until: 630 - value, score: value };
+  if (value >= 260) return { name: "gold", min: 260, max: 430, next: "platinum", until: 430 - value, score: value };
+  if (value >= 120) return { name: "silver", min: 120, max: 260, next: "gold", until: 260 - value, score: value };
+  if (value > 0) return { name: "bronze", min: 0, max: 120, next: "silver", until: 120 - value, score: value };
+  return { name: "unranked", min: 0, max: 1, next: "bronze", until: 1, score: 0 };
+}
+
+export function squadGroupRank(members, todayKey) {
+  const week = thisWeekRange(todayKey);
+  let counted = 0;
+  let rpSum = 0;
+  let daySum = 0;
+  for (const member of members || []) {
+    const weekSlice = sumWindow(member.stats, week.start, week.end);
+    const counts = joinedBeforeWeek(member.joinedAt, week.start) || weekSlice.days > 0;
+    if (!counts) continue;
+    counted += 1;
+    rpSum += memberTotalRp(member);
+    daySum += weekSlice.days;
+  }
+  const avgRp = counted > 0 ? rpSum / counted : 0;
+  const avgDays = counted > 0 ? daySum / counted : 0;
+  const score = avgRp === 0 && avgDays === 0
+    ? 0
+    : Math.round((0.6 * Math.min(avgRp, 920)) + (0.4 * (Math.min(avgDays, 5) / 5) * 920));
+  return {
+    ...rankProgress(score),
+    avgRp,
+    avgDays,
+    counted,
+  };
 }
 
 export function buildMemberSummary({ username, role, user, logs, todayKey }) {
@@ -353,6 +407,7 @@ export function buildMemberSummary({ username, role, user, logs, todayKey }) {
     role,
     streak: copyStreak(user?.streak),
     rp: rank.rp,
+    totalRP: rank.rp,
     rank: rank.rank,
     stats,
     skillsMastered: skills.mastered,

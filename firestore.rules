@@ -793,7 +793,7 @@ function statsBounds(stats) {
 function summaryBounds(data) {
   return data.keys().hasOnly([
       'uid', 'username', 'role', 'ownerUid', 'joinedAt',
-      'streak', 'rp', 'rank', 'stats',
+      'streak', 'rp', 'totalRP', 'rank', 'stats',
       'skillsMastered', 'skillsUnlocked', 'syncedAt'
     ])
     && data.role in ['owner', 'member']
@@ -804,6 +804,9 @@ function summaryBounds(data) {
     && data.rp is int
     && data.rp >= 0
     && data.rp <= 1000
+    && data.totalRP is int
+    && data.totalRP >= 0
+    && data.totalRP <= 1000
     && data.rank is string
     && rankMatches(data.rp, data.rank)
     && data.skillsMastered is int
