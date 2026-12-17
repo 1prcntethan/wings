@@ -96,6 +96,9 @@ export function SessionPlan({ session, dispatch, onBack, onDiscard }) {
       <p className="ls-plan-note">
         This page is only the plan. After you start, you log reps and hold times as you finish each set.
       </p>
+      {session.shortened && (
+        <p className="ls-plan-note">Some exercises were shortened to 4 sets.</p>
+      )}
 
       <p className="ls-kicker" id="ls-category">
         category

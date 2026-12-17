@@ -68,7 +68,7 @@ function activeTab(pathname, signedIn) {
   ) {
     return "account";
   }
-  if (pathname.startsWith("/dashboard")) return "home";
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/squad")) return "home";
   if (pathname === "/") return signedIn ? "marketing" : "home";
   return "";
 }

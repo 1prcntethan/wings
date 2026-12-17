@@ -1,0 +1,334 @@
+a.settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.squad-card ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.squad-page {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  margin: 0 auto 96px;
+  padding-top: 28px;
+}
+
+.squad-kicker {
+  margin: 0 0 6px;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.squad-title {
+  margin: 0;
+  font-family: "Major Mono Display", monospace;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.squad-lead {
+  margin: 8px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #c9c9c9;
+}
+
+.squad-card {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px;
+  background: #252525;
+  border: 1px solid #333333;
+  border-radius: 12px;
+}
+
+.squad-card h2 {
+  margin: 0 0 8px;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+}
+
+.squad-note,
+.squad-error,
+.squad-ok {
+  margin: 8px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.squad-note {
+  color: #9a9a9a;
+}
+
+.squad-error {
+  color: #e07a7a;
+}
+
+.squad-ok {
+  color: #c9c9c9;
+}
+
+.squad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.squad-actions .settings-button,
+.squad-inline .settings-button {
+  flex: 1 1 140px;
+}
+
+.squad-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.squad-toggle button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #333333;
+  background: transparent;
+  color: #f3f3f3;
+  font-family: "Major Mono Display", monospace;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.squad-toggle button[aria-pressed="true"] {
+  background: #1b1b1b;
+  border-color: #b66da3;
+}
+
+.squad-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+  margin: 14px 0 0;
+}
+
+.squad-stats p {
+  margin: 0;
+}
+
+.squad-stats b {
+  display: block;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.squad-stats span {
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.squad-member {
+  display: grid;
+  grid-template-columns: 28px 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid #333333;
+}
+
+.squad-member--today {
+  border-left: 2px solid #b66da3;
+  padding-left: 8px;
+}
+
+.squad-today {
+  padding: 2px 6px;
+  border: 1px solid #b66da3;
+  border-radius: 999px;
+  color: #d7a4cb;
+  font-family: "Fira Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.squad-today-line {
+  margin: 8px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f3f3f3;
+}
+
+.rank-mark {
+  object-fit: contain;
+  flex: none;
+}
+
+.rank-mark--row {
+  width: 28px;
+  height: 28px;
+}
+
+.rank-mark--card {
+  width: 40px;
+  height: 40px;
+}
+
+.rank-mark--badge {
+  width: 64px;
+  height: 64px;
+}
+
+.squad-rank-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.squad-rank-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.squad-rank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.squad-rank h2 {
+  margin: 0;
+  font-family: "Major Mono Display", monospace;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.squad-rank-head p,
+.squad-rank-next {
+  margin: 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  color: #c9c9c9;
+}
+
+.squad-bar {
+  height: 7px;
+  margin: 10px 0 8px;
+  background: #141414;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.squad-bar span {
+  display: block;
+  height: 100%;
+  background: #b66da3;
+}
+
+.squad-member:first-of-type {
+  border-top: 0;
+}
+
+.squad-place {
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  color: #9a9a9a;
+}
+
+.squad-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.squad-handle small {
+  margin-left: 6px;
+  font-weight: 200;
+  color: #9a9a9a;
+}
+
+.squad-meta {
+  margin: 2px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  color: #c9c9c9;
+}
+
+.squad-code {
+  margin: 0;
+  font-family: "Major Mono Display", monospace;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.squad-link {
+  margin: 8px 0 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: #c9c9c9;
+}
+
+.squad-sheet {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #5a3030;
+  border-radius: 12px;
+  background: #1b1b1b;
+}
+
+.squad-sheet p {
+  margin: 0;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.squad-manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.squad-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-family: "Major Mono Display", monospace;
+  font-size: 13px;
+  color: #f3f3f3;
+  text-decoration: none;
+}

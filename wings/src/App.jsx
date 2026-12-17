@@ -104,6 +104,9 @@ const GymVsCalisthenics = lazyNamed(() => import("./pages/guides/gymvscalistheni
 const FullBodyVsSplit = lazyNamed(() => import("./pages/guides/fullbodyvssplit"), "FullBodyVsSplit");
 const RestAndRecovery = lazyNamed(() => import("./pages/guides/restandrecovery"), "RestAndRecovery");
 const GeneralNutrition = lazyNamed(() => import("./pages/guides/generalnutrition"), "GeneralNutrition");
+const Squad = lazyNamed(() => import("./pages/squad"), "Squad");
+const SquadJoin = lazyNamed(() => import("./pages/squadjoin"), "SquadJoin");
+const SquadSettings = lazyNamed(() => import("./pages/squadsettings"), "SquadSettings");
 
 
 function ScrollToTop({ children }) {
@@ -168,7 +171,21 @@ function App() {
             <Route path="/login" element={guestOnly(<LoginPage />)} />
             <Route path="/createaccount" element={guestOnly(<CreateAccountPage />)} />
             <Route path="/dashboard" element={signedIn(<Dashboard />)} />
-            <Route path="/settings" element={pending ? <Loading /> : currentUser ? <Settings /> : <Navigate to="/" />} />
+            <Route path="/squad" element={signedIn(<Squad />)} />
+            <Route path="/squad/join/:code" element={<SquadJoin />} />
+            <Route path="/squad/settings" element={signedIn(<SquadSettings />)} />
+            <Route
+              path="/settings"
+              element={
+                preview
+                  ? <Settings />
+                  : pending
+                    ? <Loading />
+                    : currentUser
+                      ? <Settings />
+                      : <Navigate to="/" />
+              }
+            />
             <Route path="/resetpassword" element={guestOnly(<ResetPasswordPage />)} />
 
             <Route path="/training/beginnerguide" element={guidePage(<BeginnerGuide />)} />
