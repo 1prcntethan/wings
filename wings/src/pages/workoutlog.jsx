@@ -34,11 +34,14 @@ import {
   historyPlaceholders,
   monthBounds,
   monthLabel,
+  dateIsTooOld,
+  effortsFromLegacyReps,
   parseDurationMinutes,
   rangeBounds,
   statRangeById,
   summarizeLogs,
 } from "../utilites/workoutstats.js";
+import { isMissingIndexError, MISSING_INDEX_MESSAGE } from "../utilites/indexerror.js";
 import { reportError } from "../config/sentry.js";
 
 // ─── section config ────────────────────────────────────────────────────────────
@@ -198,11 +201,8 @@ function fromSavedExercise(raw) {
     ? raw.efforts.map((value) => String(value ?? ""))
     : [];
 
-  if (efforts.length === 0 && count > 0) {
-    const legacy = String(raw.reps ?? "").trim();
-    if (/^\d+(\.\d)?$/.test(legacy)) {
-      efforts = Array.from({ length: count }, () => legacy);
-    }
+  if (efforts.length === 0) {
+    efforts = effortsFromLegacyReps(raw.reps, count);
   }
 
   return {
@@ -231,9 +231,9 @@ function validateWorkout(formData) {
   const today = getFitnessDateObject();
   today.setHours(0, 0, 0, 0);
   if (entered > today) return "That date is still in the future.";
-  const earliest = new Date(today);
-  earliest.setDate(earliest.getDate() - 366);
-  if (entered < earliest) return "That date is more than a year ago.";
+  if (dateIsTooOld(formData.date, today, formData.originalDate)) {
+    return "That date is more than a year ago.";
+  }
   const duration = parseDurationMinutes(formData.minutes);
   if (duration.error) return duration.error;
   if (!WORKOUT_CATEGORIES.includes(formData.category)) {
@@ -511,7 +511,11 @@ export function WorkoutLog() {
       } catch (error) {
         reportError(error, { where: "getWorkoutStats" });
         if (!cancelled) {
-          setStatsError("Couldn't load those stats.");
+          setStatsError(
+            isMissingIndexError(error)
+              ? MISSING_INDEX_MESSAGE
+              : "Couldn't load those stats.",
+          );
           setStatsStatus("error");
         }
       }
@@ -818,6 +822,7 @@ export function WorkoutLog() {
     const seconds = Number(log?.durationSec);
     setFormData({
       date: edit ? log.date : formatDate(getFitnessDateObject()),
+      originalDate: edit ? log.date : undefined,
       category: WORKOUT_CATEGORIES.includes(log?.category) ? log.category : "push",
       minutes: edit && Number.isFinite(seconds) ? String(Math.floor(seconds / 60)) : "",
       originalDurationSec: edit && Number.isFinite(seconds) ? seconds : undefined,

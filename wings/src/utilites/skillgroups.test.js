@@ -4,6 +4,7 @@ import { skillDB } from "./skilltodb.js";
 import {
   filterCatalog,
   highestReached,
+  inProgressReached,
   primaryGroup,
   skillCatalog,
 } from "./skillgroups.js";
@@ -41,6 +42,19 @@ test("the highest reached skill is the furthest rank-point node in the group", (
   );
   assert.equal(reached.find((skill) => skill.group === "Horizontal Push").id, "push-up");
   assert.equal(reached.some((skill) => skill.group === "Legs"), false);
+});
+
+test("the in-progress list leaves mastered skills out", () => {
+  const reached = inProgressReached({
+    "inverted-row": 3,
+    "tuck-fl": 2,
+    "push-up": 3,
+    handstand: 2,
+  });
+  assert.equal(reached.some((skill) => skill.status === "mastered"), false);
+  assert.equal(reached.find((skill) => skill.group === "Horizontal Pull").id, "tuck-fl");
+  assert.equal(reached.some((skill) => skill.id === "push-up"), false);
+  assert.equal(reached.find((skill) => skill.id === "handstand").status, "in progress");
 });
 
 test("list filters keep a path only when a skill matches", () => {
