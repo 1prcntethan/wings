@@ -117,6 +117,11 @@ export function last7Range(todayKey) {
   return { kind: "last7", start: shiftDayKey(todayKey, -6), end: todayKey };
 }
 
+export function last14Range(todayKey) {
+  const { startDay, todayKey: end } = summaryWindow(todayKey);
+  return { kind: "last14", start: startDay, end };
+}
+
 function clampInt(value, max) {
   const number = Math.round(Number(value) || 0);
   if (number < 0) return 0;

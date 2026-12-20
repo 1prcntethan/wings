@@ -33,7 +33,7 @@
     "date date"
     "hello avatar";
   align-items: center;
-  gap: 0 12px;
+  gap: 0 16px;
   margin-bottom: 14px;
 }
 
@@ -715,13 +715,16 @@ a.dash-squad {
 }
 
 .dash-month-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: start;
 }
 
 .dash-month-stats p {
   margin: 0;
+  text-align: left;
+  min-width: 0;
 }
 
 .dash-month-stats b {
@@ -749,6 +752,11 @@ a.dash-squad {
   font-size: 0.92rem;
   text-transform: none;
   letter-spacing: 0;
+}
+
+.dash-guides a > span:last-child {
+  color: #b66da3;
+  flex: none;
 }
 
 .dash-desktop-only {
@@ -791,7 +799,12 @@ a.dash-squad {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "avatar hello date";
     align-items: center;
+    column-gap: 24px;
     margin-bottom: 16px;
+  }
+
+  .dash-hello {
+    padding-left: 4px;
   }
 
   .dash-date {
@@ -802,6 +815,7 @@ a.dash-squad {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 14px;
+    row-gap: 22px;
     align-items: start;
   }
 

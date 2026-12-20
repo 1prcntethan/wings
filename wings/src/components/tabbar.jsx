@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../config/auth-context.jsx";
+import { designPreviewRequested } from "../utilites/designpreview.js";
 import "./tabbar.css";
 
 function IconHome() {
@@ -75,15 +76,17 @@ function activeTab(pathname, signedIn) {
 
 export default function TabBar() {
   const { currentUser } = useAuth();
+  const preview = designPreviewRequested();
+  const signedIn = Boolean(currentUser) || preview;
   const { pathname } = useLocation();
-  const current = activeTab(pathname, Boolean(currentUser));
-  const homeTab = currentUser ? "/dashboard" : "/";
+  const current = activeTab(pathname, signedIn);
+  const homeTab = signedIn ? "/dashboard" : "/";
   const items = [
     { id: "home", label: "Home", to: homeTab, icon: <IconHome /> },
     { id: "log", label: "Log", to: "/workoutlog", icon: <IconLog /> },
     { id: "skills", label: "Skills", to: "/skilltree", icon: <IconSkills /> },
     { id: "learn", label: "Learn", to: "/learn", icon: <IconLearn /> },
-    { id: "account", label: "Account", to: currentUser ? "/settings" : "/login", icon: <IconAccount /> },
+    { id: "account", label: "Account", to: signedIn ? "/settings" : "/login", icon: <IconAccount /> },
   ];
 
   return (

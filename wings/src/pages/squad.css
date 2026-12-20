@@ -12,11 +12,21 @@ a.settings-button {
   padding: 0;
 }
 
+.squad-card[aria-label="Leaderboard"] ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .squad-page {
   box-sizing: border-box;
-  width: min(480px, calc(100% - 32px));
+  width: min(480px, 100%);
+  max-width: 100%;
   margin: 0 auto 96px;
-  padding-top: 28px;
+  padding: 28px 16px 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: clip;
 }
 
 .squad-kicker {
@@ -27,6 +37,37 @@ a.settings-button {
   color: #9a9a9a;
 }
 
+.squad-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.squad-head-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.squad-head .squad-title {
+  margin: 0;
+}
+
+.squad-head .squad-lead {
+  margin: 6px 0 0;
+}
+
+.squad-manage-link {
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: "Major Mono Display", monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
 .squad-title {
   margin: 0;
   font-family: "Major Mono Display", monospace;
@@ -34,6 +75,8 @@ a.settings-button {
   font-size: 22px;
   letter-spacing: 0.04em;
   line-height: 1.3;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .squad-lead {
@@ -60,6 +103,14 @@ a.settings-button {
   font-family: "Fira Sans", sans-serif;
   font-weight: 400;
   font-size: 18px;
+}
+
+.squad-card[aria-label="Leaderboard"] h2 {
+  font-family: "Major Mono Display", monospace;
+  font-weight: 400;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
 
 .squad-note,
@@ -103,13 +154,16 @@ a.settings-button {
 
 .squad-toggle button {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
+  padding: 0 10px;
   border-radius: 12px;
   border: 1px solid #333333;
   background: transparent;
   color: #f3f3f3;
   font-family: "Major Mono Display", monospace;
   font-size: 13px;
+  line-height: 1.25;
   cursor: pointer;
 }
 
@@ -144,37 +198,113 @@ a.settings-button {
 }
 
 .squad-member {
+  position: relative;
   display: grid;
-  grid-template-columns: 28px 32px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 12px 0;
+  grid-template-columns: 28px 32px minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 12px 4px;
   border-top: 1px solid #333333;
 }
 
-.squad-member--today {
-  border-left: 2px solid #b66da3;
-  padding-left: 8px;
+.squad-card[aria-label="Leaderboard"] .squad-member {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.squad-member:first-of-type {
+  border-top: 0;
+}
+
+.squad-card[aria-label="Leaderboard"] .squad-member:first-of-type:not(.squad-member--today) {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.squad-card[aria-label="Leaderboard"] .squad-member--today:first-of-type {
+  border-top: 1px solid rgba(182, 109, 163, 0.45);
+}
+
+.squad-member-gutter {
+  display: none;
+}
+
+.squad-card[aria-label="Leaderboard"] .squad-member--today {
+  border-color: rgba(182, 109, 163, 0.45);
+}
+
+.squad-card[aria-label="Leaderboard"] .squad-member--today::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 35%;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #331c32 0%, #252525 70%, transparent 100%);
+  pointer-events: none;
+}
+
+.squad-member > * {
+  position: relative;
+  z-index: 1;
+}
+
+.squad-member-body {
+  min-width: 0;
+}
+
+.squad-today,
+.squad-today-slot {
+  flex: none;
+  align-self: center;
+  justify-self: end;
 }
 
 .squad-today {
-  padding: 2px 6px;
-  border: 1px solid #b66da3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid rgba(182, 109, 163, 0.55);
   border-radius: 999px;
-  color: #d7a4cb;
+  color: #e8c4df;
   font-family: "Fira Sans", sans-serif;
   font-size: 11px;
   font-weight: 400;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
-.squad-today-line {
-  margin: 8px 0 0;
-  font-family: "Fira Sans", sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #f3f3f3;
+.squad-today-icon {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(182, 109, 163, 0.55);
+  border-radius: 999px;
+  color: #e8c4df;
+  background: rgba(51, 28, 50, 0.45);
+}
+
+.squad-today-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.squad-today-slot {
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .rank-mark {
@@ -244,11 +374,9 @@ a.settings-button {
 .squad-bar span {
   display: block;
   height: 100%;
-  background: #b66da3;
-}
-
-.squad-member:first-of-type {
-  border-top: 0;
+  background: linear-gradient(90deg, #b66da3, #bbca88);
+  background-size: calc(100% / var(--fill, 1)) 100%;
+  background-repeat: no-repeat;
 }
 
 .squad-place {
@@ -266,7 +394,22 @@ a.settings-button {
   font-family: "Fira Sans", sans-serif;
   font-weight: 400;
   font-size: 16px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.squad-handle .rank-mark--row {
+  width: 1.125em;
+  height: 1.125em;
+}
+
+.squad-handle-name {
+  font-family: "Major Mono Display", monospace;
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: lowercase;
 }
 
 .squad-handle small {
@@ -281,6 +424,12 @@ a.settings-button {
   font-weight: 200;
   font-size: 13px;
   color: #c9c9c9;
+  overflow-wrap: anywhere;
+}
+
+.squad-rank-how {
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .squad-code {
@@ -331,4 +480,89 @@ a.settings-button {
   font-size: 13px;
   color: #f3f3f3;
   text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .squad-head {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .squad-manage-link {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .squad-card {
+    padding: 14px 12px;
+  }
+
+  .squad-card[aria-label="Leaderboard"] .squad-member {
+    grid-template-columns: 10px 22px 32px minmax(0, 1fr) 28px;
+    gap: 6px 8px;
+    padding: 0;
+    min-height: 52px;
+  }
+
+  .squad-card[aria-label="Leaderboard"] .squad-member-gutter {
+    display: block;
+  }
+
+  .squad-today {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .squad-today-text {
+    display: none;
+  }
+
+  .squad-today-icon {
+    display: inline-flex;
+  }
+
+  .squad-today-slot {
+    width: 28px;
+  }
+
+  .squad-handle-name {
+    font-size: 13px;
+  }
+
+  .squad-meta {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .squad-toggle button {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+
+  .rank-mark--badge {
+    width: 52px;
+    height: 52px;
+  }
+
+  .squad-rank-main {
+    gap: 10px;
+  }
+
+  .squad-stats b {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 641px) {
+  .squad-page {
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+
+  .squad-card[aria-label="Leaderboard"] .squad-member {
+    padding: 12px 16px;
+  }
 }

@@ -49,12 +49,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 48px;
+  row-gap: 32px;
   align-items: start;
 }
 
 .avatar-block {
   grid-column: 1 / -1;
-  margin-bottom: 8px;
 }
 
 .avatar-current {

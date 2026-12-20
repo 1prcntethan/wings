@@ -9,6 +9,7 @@ import TabBar from "./components/tabbar";
 import { InstallSheet } from "./components/installguide";
 import { UpdateToast } from "./components/updatetoast.jsx";
 import { ExpiredSessionSaver } from "./components/sessionexpiry.jsx";
+import { designPreviewRequested } from "./utilites/designpreview.js";
 
 function guidePage(page) {
   return (
@@ -122,8 +123,7 @@ function ScrollToTop({ children }) {
 function App() {
   const { currentUser, loading, dbReady } = useAuth();
   const pending = loading || !dbReady;
-  const preview = import.meta.env.DEV
-    && new URLSearchParams(window.location.search).get("preview") === "1";
+  const preview = designPreviewRequested();
 
   useEffect(() => {
     try {

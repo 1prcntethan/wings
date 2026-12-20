@@ -427,7 +427,7 @@ export function Dashboard() {
               </div>
             </section>
 
-            <section className="dash-block dash-month-block dash-desktop-only">
+            <section className="dash-block dash-month-block">
               <div className="dash-kicker">
                 <span>this month</span>
               </div>

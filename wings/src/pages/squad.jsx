@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { InviteCard } from "../components/invitecard.jsx";
 import { MemberRow } from "../components/memberrow.jsx";
 import { SquadRankCard } from "../components/squadrank.jsx";
 import { SquadStats } from "../components/squadstats.jsx";
@@ -19,7 +18,7 @@ import { reportError } from "../config/sentry.js";
 import { previewSquadHome, squadPreviewScreen } from "../utilites/squadpreview.js";
 import {
   displayedStreakValue,
-  last7Range,
+  last14Range,
   normalizeInviteCode,
   normalizeSquadName,
   rankMembers,
@@ -122,12 +121,11 @@ export function Squad() {
   }
 
   const todayKey = formatDate(getFitnessDateObject());
-  const window = range === "last7" ? last7Range(todayKey) : thisWeekRange(todayKey);
+  const window = range === "last14" ? last14Range(todayKey) : thisWeekRange(todayKey);
   const squad = loaded?.squad || null;
   const members = rankMembers(loaded?.members || [], window, todayKey);
   const overview = squadOverview(loaded?.members || [], window, todayKey);
   const group = squadGroupRank(loaded?.members || [], todayKey);
-  const trainedToday = members.filter((member) => trainedOnDay(member.stats, todayKey));
   const viewerId = loaded?.uid || uid;
 
   return (
@@ -210,24 +208,22 @@ export function Squad() {
         )}
         {status === "ready" && squad && (
           <>
-            <h1 className="squad-title">{squad.name}</h1>
-            <p className="squad-lead">
-              {squad.memberCount || members.length}/{squad.maxMembers || 10} members
-            </p>
-            <p className="squad-today-line">
-              {trainedToday.length}/{members.length} trained today
-              {trainedToday.length > 0 ? ` · ${trainedToday.map((member) => member.username).join(", ")}` : ""}
-            </p>
-            <p className="squad-note">
-              <Link to="/squad/settings">manage squad</Link>
-            </p>
-            <SquadRankCard group={group} />
-            {(preview === "invite" || preview === "home" || squad.inviteCode) && (
-              <InviteCard code={squad.inviteCode} squadName={squad.name} canReset={false} />
-            )}
-            <SquadStats overview={overview} range={range} onRange={setRange} />
-            <section className="squad-card" aria-label="Members">
-              <h2>this squad</h2>
+            <div className="squad-head">
+              <div className="squad-head-copy">
+                <h1 className="squad-title">{squad.name}</h1>
+                <p className="squad-lead">
+                  {squad.memberCount || members.length}/{squad.maxMembers || 10} members
+                </p>
+              </div>
+              <Link
+                to="/squad/settings"
+                className="settings-button settings-button--primary squad-manage-link"
+              >
+                manage squad
+              </Link>
+            </div>
+            <section className="squad-card" aria-label="Leaderboard">
+              <h2>leaderboard</h2>
               <ol>
                 {members.map((member, index) => {
                   const line = memberSlice(member, window, todayKey);
@@ -249,6 +245,8 @@ export function Squad() {
                 })}
               </ol>
             </section>
+            <SquadRankCard group={group} />
+            <SquadStats overview={overview} range={range} onRange={setRange} />
           </>
         )}
       </main>
