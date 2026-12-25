@@ -7,17 +7,17 @@
 [![Deployed on Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=flat-square&logo=cloudflare)](https://pages.cloudflare.com)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
 
-<!-- Swap these for real screenshots or a GIF of the app in use -->
 <p align="center">
-  <img src="./wings/public/ex1.png" width="30%" />
-  <img src="./wings/public/ex2.png" width="30%" />
-  <img src="./wings/public/ex3.png" width="30%" />
+  <img src="./wings/public/ex1.png" width="32%" />
+  <img src="./wings/public/ex2.png" width="32%" />
+  <img src="./wings/public/ex3.png" width="32%" />
 </p>
 
 <p align="center">
-  <img src="./wings/public/ex6.png" width="30%" />
-  <img src="./wings/public/ex4.png" width="30%" />
-  <img src="./wings/public/ex5.png" width="30%" />
+  <img src="./docs/media/skill-tree-demo.gif" width="23%" />
+  <img src="./docs/media/squads-demo.gif" width="23%" />
+  <img src="./docs/media/ex4-dashboard.png" width="23%" />
+  <img src="./docs/media/ex5-workout-log.png" width="23%" />
 </p>
 
 ---
@@ -26,25 +26,25 @@
 
 WINGS is a Progressive Web App for tracking and progressing calisthenics skills — think planches, front levers, and muscle-ups — without needing equipment beyond a bar and your own bodyweight. It grew out of my own training and knowledge, and is now used by a real community: **1,200+ monthly active users** and a **peak of 1,400 daily active users**, backed by a **30k-follower Instagram audience**.
 
-Most fitness apps are built around gym equipment and generic programming. WINGS is built specifically around bodyweight skill progressions, specifically, calisthenics. The information you'll learn here is the kind of structured, prerequisite-based training that elite calisthenics athletes actually follow. What seperates this calisthenics app from others is that here, athletes will actually learn how to train and create their own workout, not just follow other's workout plans. This is self-learning optimized for calisthenics. Enjoy!
+Most fitness apps are built around gym equipment and generic programming. WINGS is built specifically around bodyweight skill progressions, specifically, calisthenics. The information you'll learn here is the kind of structured, prerequisite-based training that elite calisthenics athletes actually follow. What separates this calisthenics app from others is that here, athletes will actually learn how to train and create their own workout, not just follow other's workout plans. This is self-learning optimized for calisthenics. Enjoy!
 
 ## Features
 
-- Skill-based personalized progression tracking (prerequisite chains, grouped by muscle and skill structure)
-- Installable PWA — mobile responsive, intuitive UI
-- Real-time sync via Firebase (progress persists across devices)
-- Daily streak system to encourage daily progress and user engagement
-- Competitive ranked system based on streak length and learned skill difficulty
-- Clean, minimal, aesthetic UI, designed for the user
+- Interactive prerequisite skill tree (`@xyflow/react`) grouped by muscle and skill structure
+- Installable offline-capable PWA — mobile responsive, minimal UI
+- Real-time sync via Firebase Auth & Firestore (progress persists across devices)
+- Daily streak system and competitive ranked system based on streak length and learned skill difficulty
+- Squads — train with up to 10 friends with invite links/codes, weekly & 14-day group stats, leaderboards, and privacy-first group ranks
+- Preset SVG calisthenics skill avatars synced across dashboard and squads
 
 ## Tech stack
 
 | Layer | Tech |
 |---|---|
-| Frontend | HTML/CSS, React, Vite |
-| Backend / Data | Firebase (Auth, Firestore) |
+| Frontend | React 19, Vite, PWA (`vite-plugin-pwa`) |
+| Backend / Data | Firebase (Auth, Firestore, Cloud Functions) |
 | Hosting | Cloudflare Pages |
-| Add'l Libraries | React Select, React Flow |
+| Add'l Libraries | React Flow (`@xyflow/react`), React Select |
 
 
 ## Traction & Audience
@@ -67,7 +67,7 @@ npm install
 npm run dev
 ```
 
-You'll need your own Firebase project credentials in a `.env.local` file .
+You'll need your own Firebase project credentials in a `.env.local` file.
 
 ## License
 
