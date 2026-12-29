@@ -14,9 +14,10 @@ import {
   getWorkoutStats,
   logWorkout,
 } from "../config/firestore.js";
+import { isMissingIndexError, MISSING_INDEX_MESSAGE } from "../utilites/indexerror.js";
 import { reportError } from "../config/sentry.js";
 import { skillRP, skillRPDenominator } from "../utilites/skilltorp.js";
-import { highestReached } from "../utilites/skillgroups.js";
+import { inProgressReached } from "../utilites/skillgroups.js";
 import { weekDots } from "../utilites/streakweek.js";
 import { DRAFT_KEY, normalizeWorkoutLog, parseDraft } from "../utilites/livesession.js";
 import { loadDesignPreview } from "../utilites/designpreview.js";
@@ -104,6 +105,7 @@ export function Dashboard() {
   const [username, setUsername] = useState("");
   const [latest, setLatest] = useState(null);
   const [monthStats, setMonthStats] = useState(null);
+  const [statsNote, setStatsNote] = useState("");
   const [monthName, setMonthName] = useState("");
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -144,6 +146,7 @@ export function Dashboard() {
         setMonthStats(
           summarizeLogs(logs.filter((log) => log.date >= bounds.start && log.date <= bounds.end)),
         );
+        setStatsNote("");
         setMonthName(monthLabel(today));
         setStatus("ready");
         return;
@@ -153,10 +156,13 @@ export function Dashboard() {
       const today = getFitnessDateObject();
       try {
         await ensureUserDoc(currentUser);
-        const [data, log, month] = await Promise.all([
+        const [data, log, statsResult] = await Promise.all([
           getUserDoc(currentUser.uid),
           getLatestWorkoutLog(currentUser.uid),
-          getWorkoutStats(currentUser.uid, { kind: "month" }, today),
+          getWorkoutStats(currentUser.uid, { kind: "month" }, today).then(
+            (stats) => ({ ok: true, stats }),
+            (error) => ({ ok: false, error }),
+          ),
         ]);
         if (cancelled) return;
         if (!data) {
@@ -171,7 +177,18 @@ export function Dashboard() {
         setRestCounter(Number(data.rest) || 0);
         setUsername(typeof data.username === "string" ? data.username : "");
         setLatest(log ? normalizeWorkoutLog(log) : null);
-        setMonthStats(month);
+        if (statsResult.ok) {
+          setMonthStats(statsResult.stats);
+          setStatsNote("");
+        } else {
+          reportError(statsResult.error, { where: "dashboard-stats" });
+          setMonthStats(null);
+          setStatsNote(
+            isMissingIndexError(statsResult.error)
+              ? MISSING_INDEX_MESSAGE
+              : "Couldn't load this month's stats. Your progress is still saved.",
+          );
+        }
         setMonthName(monthLabel(today));
         setStatus("ready");
       } catch (error) {
@@ -259,7 +276,7 @@ export function Dashboard() {
   ).toLowerCase();
   const initial = displayName.trim().charAt(0).toUpperCase() || "W";
   const dots = weekDots(getFitnessDateObject(), streak, restDays);
-  const reached = status === "ready" ? highestReached(userSkills || {}) : [];
+  const reached = status === "ready" ? inProgressReached(userSkills || {}) : [];
   const lastDurationLabel = latest ? formatWorkoutDurationLabel(latest.durationSec) : null;
   return (
     <>
@@ -273,6 +290,15 @@ export function Dashboard() {
             {initial}
           </Link>
         </header>
+
+        {statsNote && status === "ready" && (
+          <p className="dash-note">
+            {statsNote}{" "}
+            <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
+              retry
+            </button>
+          </p>
+        )}
 
         {status !== "ready" ? (
           <p className="dash-note">
@@ -469,7 +495,7 @@ export function Dashboard() {
               </div>
               <div className="dash-card dash-reached">
               {reached.length === 0 ? (
-                <p className="dash-note">Unlock a skill to see your furthest node in each group.</p>
+                <p className="dash-note">No skills in progress.</p>
               ) : (
                 <ul className="dash-reached-list">
                   {reached.map((skill) => (

@@ -254,6 +254,39 @@ test("a taken new handle does not release the name this account already owns", a
   assert.equal(store.ops.some((op) => op[0] !== "get"), false);
 });
 
+test("a stale handle owned by someone else can be replaced", async () => {
+  const store = createStore({
+    users: {
+      ada: profile("ada", { username: "Ethan", usernameLower: "ethan" }),
+    },
+    usernames: {
+      ethan: { uid: "bea", username: "Ethan" },
+    },
+  });
+
+  await commitUsernameClaim(store, "ada", "Nova");
+
+  assert.deepEqual(store.usernames.get("ethan"), { uid: "bea", username: "Ethan" });
+  assert.deepEqual(store.usernames.get("nova"), { uid: "ada", username: "Nova" });
+  assert.equal(store.users.get("ada").username, "Nova");
+  assert.equal(store.users.get("ada").usernameLower, "nova");
+  assert.equal(store.users.get("ada").streak.current, 4);
+});
+
+test("claiming the same name again restores a missing reservation", async () => {
+  const store = createStore({
+    users: {
+      ada: profile("ada", { username: "Ethan", usernameLower: "ethan" }),
+    },
+  });
+
+  await commitUsernameClaim(store, "ada", "Ethan");
+
+  assert.deepEqual(store.usernames.get("ethan"), { uid: "ada", username: "Ethan" });
+  assert.equal(store.users.get("ada").skills.push, 2);
+  assert.equal(store.ops.filter((op) => op[0] === "delete").length, 0);
+});
+
 test("a legacy name owned by someone else is not released", async () => {
   const store = createStore({
     users: {

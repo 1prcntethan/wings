@@ -14,6 +14,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  runTransaction,
   setDoc,
   setLogLevel,
   updateDoc,
@@ -287,7 +288,7 @@ describe("skill progress rules", { concurrency: 1 }, () => {
       secondary: [],
       volume: [],
     };
-    await assertDenied(
+    await assertSucceeds(
       addDoc(collection(db, "users", uid, "workoutLogs"), {
         date: today,
         category: "push",
@@ -363,6 +364,53 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     await assertDenied(addDoc(logs, { ...workout, date: shift(10) }));
   });
 
+  test("a legacy workout log without setCount can be saved and edited", async () => {
+    const uid = "legacy-log";
+    const db = await createUser(uid);
+    const logs = collection(db, "users", uid, "workoutLogs");
+    const sections = { warmup: [], primary: [], secondary: [], volume: [] };
+    const legacy = {
+      date: utcDay(),
+      category: "push",
+      sections,
+      loggedAt: serverTimestamp(),
+    };
+    const created = await assertSucceeds(addDoc(logs, legacy));
+    await assertSucceeds(updateDoc(created, {
+      category: "pull",
+      loggedAt: serverTimestamp(),
+    }));
+    await assertDenied(addDoc(logs, { ...legacy, setCount: -1 }));
+    await assertDenied(addDoc(logs, { ...legacy, setCount: 41 }));
+    await assertDenied(addDoc(logs, { ...legacy, setCount: 1.5 }));
+    await assertSucceeds(addDoc(logs, { ...legacy, setCount: 0 }));
+    await assertSucceeds(addDoc(logs, { ...legacy, setCount: 40 }));
+  });
+
+  test("an owner can edit a workout older than a year", async () => {
+    const uid = "old-log";
+    const db = await createUser(uid);
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() - 400);
+    const oldDate = date.toISOString().slice(0, 10);
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users", uid, "workoutLogs", "old"), {
+        date: oldDate,
+        category: "push",
+        sections: { warmup: [], primary: [], secondary: [], volume: [] },
+        loggedAt: new Date(),
+      });
+    });
+    await assertSucceeds(updateDoc(doc(db, "users", uid, "workoutLogs", "old"), {
+      date: oldDate,
+      category: "legs",
+      loggedAt: serverTimestamp(),
+    }));
+    const saved = await getDoc(doc(db, "users", uid, "workoutLogs", "old"));
+    assert.equal(saved.data().category, "legs");
+    assert.equal(saved.data().date, oldDate);
+  });
+
   test("a handle is readable by its owner and only one reservation can be held", async () => {
     const uid = "name-owner";
     const db = await createUser(uid);
@@ -380,6 +428,38 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     await assertSucceeds(updateDoc(userDoc(db, uid), { username: "Bea", usernameLower: "bea" }));
     await assertSucceeds(setDoc(doc(db, "usernames", "bea"), { uid, username: "Bea" }));
     await assertDenied(setDoc(doc(db, "usernames", "ada"), { uid, username: "Ada" }));
+
+    await assertSucceeds(runTransaction(db, async (transaction) => {
+      transaction.delete(doc(db, "usernames", "bea"));
+      transaction.update(userDoc(db, uid), { username: "Cleo", usernameLower: "cleo" });
+    }));
+    await assertSucceeds(setDoc(doc(db, "usernames", "cleo"), { uid, username: "Cleo" }));
+  });
+
+  test("a stale username reservation can be replaced without deleting it", async () => {
+    const uid = "stale-name";
+    const db = await createUser(uid);
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const root = context.firestore();
+      await updateDoc(doc(root, "users", uid), {
+        username: "Ethan",
+        usernameLower: "ethan",
+      });
+      await setDoc(doc(root, "usernames", "ethan"), { uid: "someone-else", username: "Ethan" });
+    });
+    await assertDenied(deleteDoc(doc(db, "usernames", "ethan")));
+    await assertSucceeds(updateDoc(userDoc(db, uid), {
+      username: "Nova",
+      usernameLower: "nova",
+    }));
+    await assertSucceeds(setDoc(doc(db, "usernames", "nova"), { uid, username: "Nova" }));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const reserved = await getDoc(doc(context.firestore(), "usernames", "ethan"));
+      assert.equal(reserved.data().uid, "someone-else");
+    });
+    const profile = await getDoc(userDoc(db, uid));
+    assert.equal(profile.data().username, "Nova");
+    assert.equal(profile.data().usernameLower, "nova");
   });
 
   test("a deleting profile cannot change skills and the tombstone is private", async () => {
