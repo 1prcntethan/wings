@@ -10,13 +10,11 @@ import {
 import {
   DRAFT_KEY,
   MAX_SESSION_MS,
-  blankSession,
-  capSession,
   hasLoggedWork,
+  initialSession,
   parseDraft,
   serializeDraft,
   sessionExceeded,
-  sessionFromLog,
   sessionReducer,
   sessionToLog,
 } from "../utilites/livesession.js";
@@ -34,13 +32,7 @@ function readStoredDraft() {
 }
 
 function createInitial(routeState) {
-  if (!routeState?.fresh) {
-    const saved = readStoredDraft();
-    if (saved && sessionExceeded(saved, Date.now())) return capSession(saved);
-    if (saved) return saved;
-  }
-  if (routeState?.log) return sessionFromLog(routeState.log);
-  return blankSession();
+  return initialSession(routeState, readStoredDraft(), Date.now());
 }
 
 export function WorkoutSession() {
@@ -54,6 +46,11 @@ export function WorkoutSession() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [leaveTo, setLeaveTo] = useState(null);
   const savingLock = useRef(false);
+
+  useEffect(() => {
+    if (!location.state?.fresh) return;
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   useEffect(() => {
     const untouched =

@@ -22,7 +22,9 @@ import {
   deleteField,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { commitUsernameClaim, deleteUserIdentity } from "../utilites/username";
+import { commitUsernameClaim, deleteUserIdentity, USERNAME_TAKEN_MESSAGE } from "../utilites/username";
+import { isMissingIndexError } from "../utilites/indexerror.js";
+import { statsFromAggregate } from "../utilites/workoutstats.js";
 import { reportError } from "./sentry.js";
 import {
   monthCacheKey,
@@ -50,6 +52,7 @@ export async function saveWorkoutLog(uid, workoutData) {
     loggedAt: serverTimestamp(),
   });
   invalidateMonthLogs(uid);
+  touchSquadSummary(uid);
   return docRef.id;
 }
 
@@ -69,6 +72,7 @@ export async function updateWorkoutLog(uid, logId, workoutData) {
   if (durationSec == null) payload.durationSec = deleteField();
   else payload.durationSec = durationSec;
   await updateDoc(doc(db, "users", uid, "workoutLogs", logId), payload);
+  touchSquadSummary(uid);
   invalidateMonthLogs(uid);
 }
 
@@ -138,23 +142,47 @@ export async function getLatestWorkoutLog(uid) {
   return { id: byLoggedAt.docs[0].id, ...byLoggedAt.docs[0].data() };
 }
 
+const DERIVE_SET_LIMIT = 500;
+
+async function countStoredSets(logsQuery) {
+  try {
+    const counted = await getCountFromServer(query(logsQuery, where("setCount", ">=", 0)));
+    return counted.data().count;
+  } catch (error) {
+    if (!isMissingIndexError(error)) throw error;
+    return null;
+  }
+}
+
 async function aggregateStats(logsQuery) {
-  const [counted, summed, timed] = await Promise.all([
+  const [counted, summed, timed, storedSetLogs] = await Promise.all([
     getCountFromServer(logsQuery),
     getAggregateFromServer(logsQuery, { sets: sum("setCount") }),
     getAggregateFromServer(query(logsQuery, where("durationSec", ">=", 0)), {
       seconds: sum("durationSec"),
       workouts: count(),
     }),
+    countStoredSets(logsQuery),
   ]);
+  const workouts = counted.data().count;
   const timedWorkouts = timed.data().workouts;
-  return {
-    workouts: counted.data().count,
-    sets: Number(summed.data().sets) || 0,
-    durationSec: timedWorkouts ? Number(timed.data().seconds) || 0 : null,
+  const durationSec = timedWorkouts ? Number(timed.data().seconds) || 0 : null;
+  const summedSets = Number(summed.data().sets) || 0;
+  const needsDerive = storedSetLogs == null || storedSetLogs < workouts;
+  let logs = null;
+  if (needsDerive && workouts > 0 && workouts <= DERIVE_SET_LIMIT) {
+    const snap = await getDocs(query(logsQuery, limit(DERIVE_SET_LIMIT)));
+    logs = snap.docs.map((row) => row.data());
+  }
+  return statsFromAggregate({
+    workouts,
+    summedSets,
+    storedSetLogs: storedSetLogs == null ? -1 : storedSetLogs,
+    logs,
+    durationSec,
     timedWorkouts,
-    partialSets: true,
-  };
+    deriveLimit: DERIVE_SET_LIMIT,
+  });
 }
 
 export async function getWorkoutStats(uid, range, today = getFitnessDateObject()) {
@@ -178,6 +206,7 @@ export async function deleteWorkoutLog(uid, logId) {
   }
   await deleteDoc(doc(db, "users", uid, "workoutLogs", logId));
   invalidateMonthLogs(uid);
+  touchSquadSummary(uid);
 }
 
 export async function getUserDoc(uid) {
@@ -264,6 +293,7 @@ export async function updateSkill(uid, skillName, progress) {
     [`skills.${skillName}`]: progress,
     updatedAt: serverTimestamp(),
   });
+  touchSquadSummary(uid);
   return true;
 }
 
@@ -310,16 +340,18 @@ export function buildStreakUpdate(data, type) {
 export async function logWorkout(uid, type) {
   const ref = doc(db, "users", uid);
 
-  return runTransaction(db, async (transaction) => {
+  const updates = await runTransaction(db, async (transaction) => {
     const snap = await transaction.get(ref);
     if (!snap.exists()) return null;
 
-    const updates = buildStreakUpdateCore(snap.data(), type, getFitnessDateObject());
-    if (!updates) return null;
+    const next = buildStreakUpdateCore(snap.data(), type, getFitnessDateObject());
+    if (!next) return null;
 
-    transaction.update(ref, updates);
-    return updates;
+    transaction.update(ref, next);
+    return next;
   });
+  if (updates) touchSquadSummary(uid);
+  return updates;
 }
 
 export async function creditWorkoutStreak(uid, workoutDate) {
@@ -369,42 +401,90 @@ function usernameTransactionStore(transaction) {
 
 export async function updateUsername(uid, username) {
   const userRef = doc(db, "users", uid);
-  const staged = await runTransaction(db, async (transaction) => {
-    const store = usernameTransactionStore(transaction);
-    return commitUsernameClaim({
-      ...store,
-      set() {},
-      update() {},
-      delete() {},
-    }, uid, username);
-  });
-
-  const current = await getDoc(userRef);
-  const previousPatch = {
-    username: typeof current.data()?.username === "string" ? current.data().username : "",
-    usernameLower: typeof current.data()?.usernameLower === "string" ? current.data().usernameLower : "",
-  };
-  const released = [];
-  for (const handle of staged.releases) {
-    const ref = doc(db, "usernames", handle);
-    const snap = await getDoc(ref);
-    if (snap.exists()) released.push({ handle, data: snap.data() });
-    await deleteDoc(ref);
-  }
+  let committed = null;
   try {
-    await updateDoc(userRef, staged.userPatch);
+    committed = await runTransaction(db, async (transaction) => {
+      const store = usernameTransactionStore(transaction);
+      const plan = await commitUsernameClaim({
+        ...store,
+        set() {},
+        update() {},
+        delete() {},
+      }, uid, username);
+      const current = await transaction.get(userRef);
+      const previousPatch = {
+        username: typeof current.data()?.username === "string" ? current.data().username : "",
+        usernameLower: typeof current.data()?.usernameLower === "string"
+          ? current.data().usernameLower
+          : "",
+      };
+      const released = [];
+      for (const handle of plan.releases) {
+        const ref = doc(db, "usernames", handle);
+        const snap = await transaction.get(ref);
+        if (snap.exists() && snap.data()?.uid === uid) {
+          released.push({ handle, data: snap.data() });
+        }
+      }
+      for (const entry of released) {
+        transaction.delete(doc(db, "usernames", entry.handle));
+      }
+      transaction.update(userRef, plan.userPatch);
+      return { plan, previousPatch, released };
+    });
+
+    if (committed.plan.claims.length === 0) {
+      touchSquadSummary(uid);
+      return;
+    }
+
     await runTransaction(db, async (transaction) => {
-      for (const claim of staged.claims) {
-        transaction.set(doc(db, "usernames", claim.handle), claim.data);
+      for (const claim of committed.plan.claims) {
+        const ref = doc(db, "usernames", claim.handle);
+        const snap = await transaction.get(ref);
+        if (snap.exists() && snap.data()?.uid !== uid) {
+          throw Object.assign(new Error(USERNAME_TAKEN_MESSAGE), { code: "already-exists" });
+        }
+        transaction.set(ref, claim.data);
       }
     });
+    touchSquadSummary(uid);
   } catch (error) {
-    await updateDoc(userRef, previousPatch).catch(() => {});
-    for (const entry of released) {
-      await setDoc(doc(db, "usernames", entry.handle), entry.data).catch(() => {});
+    if (committed) {
+      await updateDoc(userRef, committed.previousPatch).catch(() => {});
+      for (const entry of committed.released) {
+        await setDoc(doc(db, "usernames", entry.handle), entry.data).catch(() => {});
+      }
     }
     throw error;
   }
+}
+
+export async function updateAvatar(uid, avatarId) {
+  const { storedAvatarId } = await import("../utilites/avatars.js");
+  const next = storedAvatarId(avatarId);
+  if (next == null) {
+    throw Object.assign(new Error("Pick one of the profile pictures."), {
+      code: "avatar/invalid",
+    });
+  }
+  await setDoc(doc(db, "users", uid), { avatarId: next }, { merge: true });
+  try {
+    const { syncMemberAvatar } = await import("./squads.js");
+    await syncMemberAvatar(uid, next);
+  } catch (error) {
+    error.avatarSaved = true;
+    throw error;
+  }
+}
+
+function touchSquadSummary(uid) {
+  if (!uid) return;
+  import("./squads.js")
+    .then((mod) => mod.scheduleSquadSummarySync(uid))
+    .catch((error) => {
+      reportError(error, { where: "squad-summary" });
+    });
 }
 
 export async function deleteUserDocument(uid) {
@@ -412,6 +492,8 @@ export async function deleteUserDocument(uid) {
 }
 
 export async function deleteAccountData(uid) {
+  const { detachUserFromSquad } = await import("./squads.js");
+  await detachUserFromSquad(uid);
   markDeletingLocal(uid);
   await setDoc(doc(db, "deletions", uid), { deleting: true }, { merge: true });
   await updateDoc(doc(db, "users", uid), { deleting: true });

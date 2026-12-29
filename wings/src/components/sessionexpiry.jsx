@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../config/auth-context.jsx";
 import { reportError } from "../config/sentry.js";
 import {
+  SESSION_NOTICE_MS,
   claimExpiredDraft,
   finishClaim,
   hasLoggedWork,
@@ -13,6 +14,7 @@ export function ExpiredSessionSaver() {
   const { currentUser } = useAuth();
   const location = useLocation();
   const [notice, setNotice] = useState("");
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     if (!currentUser || location.pathname === "/workoutlog/session") return undefined;
@@ -22,6 +24,7 @@ export function ExpiredSessionSaver() {
 
     if (!hasLoggedWork(claimed.draft)) {
       finishClaim(null, true);
+      setDismissed(false);
       setNotice("This session auto-ended at 4 hours.");
       return undefined;
     }
@@ -39,7 +42,10 @@ export function ExpiredSessionSaver() {
           // The workout is saved. The streak can catch up on the next log.
         }
         finishClaim(claimed.raw, true);
-        if (!cancelled) setNotice("This session auto-ended at 4 hours.");
+        if (!cancelled) {
+          setDismissed(false);
+          setNotice("This session auto-ended at 4 hours.");
+        }
       })
       .catch((error) => {
         reportError(error, { where: "auto-end" });
@@ -51,10 +57,18 @@ export function ExpiredSessionSaver() {
     };
   }, [currentUser, location.pathname]);
 
-  if (!notice) return null;
+  useEffect(() => {
+    if (!notice || dismissed) return undefined;
+    const id = window.setTimeout(() => setDismissed(true), SESSION_NOTICE_MS);
+    return () => window.clearTimeout(id);
+  }, [notice, dismissed]);
+
+  if (!notice || dismissed) return null;
   return (
     <div className="wings-toast" role="status">
-      <p className="wings-toast__card">{notice}</p>
+      <button type="button" className="wings-toast__card" onClick={() => setDismissed(true)}>
+        {notice}
+      </button>
     </div>
   );
 }

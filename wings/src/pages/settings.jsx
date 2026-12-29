@@ -10,13 +10,16 @@ import {
   doReauthenticateWithGoogle,
   doSignOut,
 } from "../config/auth.js";
-import { deleteAccountData, deleteUserDocument, getUserDoc, updateUsername } from "../config/firestore.js";
+import { deleteAccountData, deleteUserDocument, getUserDoc, updateAvatar, updateUsername } from "../config/firestore.js";
 import { reportError } from "../config/sentry.js";
 import {
   accountErrorMessage,
   normalizeUsername,
   usernameError,
 } from "../utilites/account.js";
+import { AVATAR_OPTIONS, storedAvatarId } from "../utilites/avatars.js";
+import { designPreviewRequested } from "../utilites/designpreview.js";
+import { Avatar } from "../components/Avatar.jsx";
 import { UnverifiedNotice } from "../components/unverified.jsx";
 import "./settings.css";
 
@@ -39,6 +42,10 @@ export function Settings() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [savedAvatar, setSavedAvatar] = useState("initials");
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarError, setAvatarError] = useState("");
 
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
@@ -55,15 +62,27 @@ export function Settings() {
 
   const providers = currentUser?.providerData?.map((provider) => provider.providerId) ?? [];
   const canLinkGoogle = providers.includes("password") && !providers.includes("google.com");
-  const busy = saving || signingOut || deleting || linking;
+  const previewing = designPreviewRequested() && !currentUser;
+  const busy = saving || avatarSaving || signingOut || deleting || linking;
+  const pictureName = savedName || currentUser?.email || "wings";
+  const selectedAvatar = !savedAvatar || savedAvatar === "initials" ? "initials" : savedAvatar;
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (previewing) {
+      setSavedName("Ethan");
+      setDraft("Ethan");
+      setSavedAvatar("handstand");
+      setProfileStatus("ready");
+      return undefined;
+    }
+    if (!currentUser) return undefined;
 
     let cancelled = false;
     setProfileStatus("loading");
     setSaveError("");
     setSaveMessage("");
+    setAvatarError("");
+    setAvatarMessage("");
 
     getUserDoc(currentUser.uid)
       .then((data) => {
@@ -75,6 +94,7 @@ export function Settings() {
         const name = typeof data.username === "string" ? data.username : "";
         setSavedName(name);
         setDraft(name);
+        setSavedAvatar(typeof data.avatarId === "string" && data.avatarId ? data.avatarId : "initials");
         setProfileStatus("ready");
       })
       .catch((error) => {
@@ -85,7 +105,43 @@ export function Settings() {
     return () => {
       cancelled = true;
     };
-  }, [currentUser, profileRetry]);
+  }, [currentUser, profileRetry, previewing]);
+
+  async function handleAvatar(nextId) {
+    if (busy || profileStatus !== "ready" || dataDeleted) return;
+    const next = storedAvatarId(nextId);
+    if (next == null) return;
+    if (next === savedAvatar || (next === "initials" && (savedAvatar === "" || savedAvatar === "initials"))) {
+      setAvatarMessage("avatar saved.");
+      setAvatarError("");
+      return;
+    }
+    const previous = savedAvatar;
+    setSavedAvatar(next);
+    setAvatarSaving(true);
+    setAvatarMessage("");
+    setAvatarError("");
+    if (previewing) {
+      setAvatarMessage("avatar saved.");
+      setAvatarSaving(false);
+      return;
+    }
+    try {
+      await updateAvatar(currentUser.uid, next);
+      setAvatarMessage("avatar saved.");
+    } catch (error) {
+      if (!error?.avatarSaved) setSavedAvatar(previous);
+      if (error?.code === "avatar/invalid") {
+        setAvatarError("Pick one of the profile pictures.");
+      } else if (error?.avatarSaved) {
+        setAvatarError("Saved on your account. Couldn't update your squad.");
+      } else {
+        setAvatarError(accountErrorMessage(error));
+      }
+    } finally {
+      setAvatarSaving(false);
+    }
+  }
 
   async function handleSave(event) {
     event.preventDefault();
@@ -216,9 +272,54 @@ export function Settings() {
           )}
           <form onSubmit={handleSave}>
             <div className="settings-fields">
+              {profileStatus === "ready" && (
+                <div className="avatar-block">
+                  <div className="avatar-current">
+                    <Avatar avatarId={savedAvatar} name={pictureName} size="lg" />
+                    <div>
+                      <p className="settings-label">profile picture</p>
+                      <p className="settings-help">
+                        This picture shows beside your name and on your squad.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="avatar-picker" role="listbox" aria-label="profile picture">
+                    {AVATAR_OPTIONS.map((option) => {
+                      const on = option.id === selectedAvatar;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className={on ? "avatar-option avatar-option--on" : "avatar-option"}
+                          role="option"
+                          aria-selected={on}
+                          disabled={busy || dataDeleted}
+                          onClick={() => handleAvatar(option.id)}
+                        >
+                          <Avatar
+                            avatarId={option.id}
+                            name={pictureName}
+                            size="md"
+                            decorative
+                          />
+                          <span>{option.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {avatarMessage && (
+                    <p className="settings-message settings-message--ok">{avatarMessage}</p>
+                  )}
+                  {avatarError && (
+                    <p className="settings-message settings-message--error">{avatarError}</p>
+                  )}
+                </div>
+              )}
               <div className="settings-group">
                 <p className="settings-label">Email</p>
-                <p className="settings-value">{currentUser?.email}</p>
+                <p className="settings-value">
+                  {currentUser?.email || (previewing ? "ethan@example.com" : "")}
+                </p>
               </div>
               <div className="settings-group">
                 {profileStatus === "loading" && (
