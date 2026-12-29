@@ -21,15 +21,3 @@
         
     }
 }
-
-.skill-hero > svg {
-    display: flex;
-    width: 40%;
-    height: auto;
-    align-self: center;
-    margin-top: 40px;
-
-    @media (max-width: 768px) {
-        width: 70%;
-    }
-}
