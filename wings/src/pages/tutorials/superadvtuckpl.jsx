@@ -93,7 +93,7 @@ export function SuperAdvTuckPL() {
         link1="/tutorials/pushup"
         link2="/tutorials/advtuckpl"
         link3="/tutorials/superadvtuckpl"
-        link4="/tutorials/incomplete"
+        link4="/tutorials/straddlepl"
         link5="/tutorials/incomplete"
         svg1="push-up"
         svg2="adv-tuck-pl"

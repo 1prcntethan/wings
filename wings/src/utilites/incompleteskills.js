@@ -1,6 +1,5 @@
 export const incompleteList = [
   "Back Lever",
-  "Straddle Planche",
   "Straddle Planche PU",
   "Half Lay Planche",
   "Full Planche",

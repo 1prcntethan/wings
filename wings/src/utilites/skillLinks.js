@@ -12,7 +12,7 @@ export const skillLinks = new Map([
     ["90 Degree Hold", "/tutorials/ninetydeghold"],
     ["Back Lever", "back lever"],
     ["Super Adv. Tuck PL", "/tutorials/superadvtuckpl"],
-    ["Straddle Planche", "straddle planche"],
+    ["Straddle Planche", "/tutorials/straddlepl"],
     ["Straddle Planche PU", "straddle planche pu"],
     ["Half Lay Planche", "half lay planche"],
     ["Full Planche", "full planche"],

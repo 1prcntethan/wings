@@ -45,6 +45,10 @@ export const heroBlurb = new Map([
     "super-adv-tuck-pl",
     "The Super Advanced Tuck Planche is a planche regression used to build strength towards more elite planche progressions, bridging the gap between the advanced tuck and the straddle planche."
   ],
+  [
+    "straddle-pl",
+    "The Straddle Planche is an advanced planche progression used to build straight-arm pushing strength toward the full planche. It is a major milestone in calisthenics."
+  ],
 
 
 
