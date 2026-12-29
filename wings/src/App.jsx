@@ -89,6 +89,12 @@ const HandstandGuide = lazyNamed(() => import("./pages/guides/handstandguide"), 
 const AdvTuckPLPU = lazyNamed(() => import("./pages/tutorials/advtuckplpu"), "AdvTuckPLPU");
 const SuperAdvTuckPL = lazyNamed(() => import("./pages/tutorials/superadvtuckpl"), "SuperAdvTuckPL");
 const StraddlePL = lazyNamed(() => import("./pages/tutorials/straddlepl"), "StraddlePL");
+const StraddlePLPU = lazyNamed(() => import("./pages/tutorials/straddleplpu"), "StraddlePLPU");
+const HalfLayPL = lazyNamed(() => import("./pages/tutorials/halflaypl"), "HalfLayPL");
+const FullPL = lazyNamed(() => import("./pages/tutorials/fullpl"), "FullPL");
+const FullPLPU = lazyNamed(() => import("./pages/tutorials/fullplpu"), "FullPLPU");
+const OAPL = lazyNamed(() => import("./pages/tutorials/oapl"), "OAPL");
+const Maltese = lazyNamed(() => import("./pages/tutorials/maltese"), "Maltese");
 const Situp = lazyNamed(() => import("./pages/tutorials/situp"), "Situp");
 const HollowBody = lazyNamed(() => import("./pages/tutorials/hollowbody"), "HollowBody");
 const LsitComp = lazyNamed(() => import("./pages/tutorials/lsitcomp"), "LsitComp");
@@ -107,6 +113,17 @@ const FullBodyVsSplit = lazyNamed(() => import("./pages/guides/fullbodyvssplit")
 const RestAndRecovery = lazyNamed(() => import("./pages/guides/restandrecovery"), "RestAndRecovery");
 const GeneralNutrition = lazyNamed(() => import("./pages/guides/generalnutrition"), "GeneralNutrition");
 const ConditioningActivation = lazyNamed(() => import("./pages/guides/conditioningactivation"), "ConditioningActivation");
+const PlancheGuide = lazyNamed(() => import("./pages/guides/plancheguide"), "PlancheGuide");
+const BreakingPlateaus = lazyNamed(() => import("./pages/guides/breakingplateaus"), "BreakingPlateaus");
+const BackLever = lazyNamed(() => import("./pages/tutorials/backlever"), "BackLever");
+const FullFLRow = lazyNamed(() => import("./pages/tutorials/fullflrow"), "FullFLRow");
+const FLTouch = lazyNamed(() => import("./pages/tutorials/fltouch"), "FLTouch");
+const ArcherPullup = lazyNamed(() => import("./pages/tutorials/archerpullup"), "ArcherPullup");
+const CleanMuscleUp = lazyNamed(() => import("./pages/tutorials/cleanmuscleup"), "CleanMuscleUp");
+const AssistedOAC = lazyNamed(() => import("./pages/tutorials/assistedoac"), "AssistedOAC");
+const AssistedOAP = lazyNamed(() => import("./pages/tutorials/assistedoap"), "AssistedOAP");
+const OACOAP = lazyNamed(() => import("./pages/tutorials/oacoap"), "OACOAP");
+const WeightedPullups = lazyNamed(() => import("./pages/tutorials/weightedpullups"), "WeightedPullups");
 const Squad = lazyNamed(() => import("./pages/squad"), "Squad");
 const SquadJoin = lazyNamed(() => import("./pages/squadjoin"), "SquadJoin");
 const SquadSettings = lazyNamed(() => import("./pages/squadsettings"), "SquadSettings");
@@ -206,6 +223,8 @@ function App() {
             <Route path="/training/restandrecovery" element={guidePage(<RestAndRecovery />)} />
             <Route path="/training/generalnutrition" element={guidePage(<GeneralNutrition />)} />
             <Route path="/training/conditioningactivation" element={guidePage(<ConditioningActivation />)} />
+            <Route path="/training/plancheguide" element={guidePage(<PlancheGuide />)} />
+            <Route path="/training/breakingplateaus" element={guidePage(<BreakingPlateaus />)} />
 
             <Route path="/tutorials/pushup" element={<Pushup />} />
             <Route path="/tutorials/assistedpu" element={<AssistPu />} />
@@ -222,6 +241,13 @@ function App() {
               element={<SuperAdvTuckPL />}
             />
             <Route path="/tutorials/straddlepl" element={<StraddlePL />} />
+            <Route path="/tutorials/straddleplpu" element={<StraddlePLPU />} />
+            <Route path="/tutorials/halflaypl" element={<HalfLayPL />} />
+            <Route path="/tutorials/fullpl" element={<FullPL />} />
+            <Route path="/tutorials/fullplpu" element={<FullPLPU />} />
+            <Route path="/tutorials/oapl" element={<OAPL />} />
+            <Route path="/tutorials/maltese" element={<Maltese />} />
+            <Route path="/tutorials/backlever" element={<BackLever />} />
             <Route
               path="/tutorials/ninetydeghold"
               element={<NinetyDegHold />}
@@ -261,6 +287,8 @@ function App() {
             />
             <Route path="/tutorials/halflayfl" element={<HalflayFL />} />
             <Route path="/tutorials/fullfl" element={<FrontLever />} />
+            <Route path="/tutorials/fullflrow" element={<FullFLRow />} />
+            <Route path="/tutorials/fltouch" element={<FLTouch />} />
 
             <Route path="/tutorials/deadhang" element={<Deadhang />} />
             <Route path="/tutorials/activehang" element={<ActiveHang />} />
@@ -273,6 +301,12 @@ function App() {
             <Route path="/tutorials/chestpullup" element={<ChestPullup />} />
             <Route path="/tutorials/waistpullup" element={<WaistPullup />} />
             <Route path="/tutorials/muscleup" element={<MuscleUp />} />
+            <Route path="/tutorials/archerpullup" element={<ArcherPullup />} />
+            <Route path="/tutorials/cleanmuscleup" element={<CleanMuscleUp />} />
+            <Route path="/tutorials/assistedoac" element={<AssistedOAC />} />
+            <Route path="/tutorials/assistedoap" element={<AssistedOAP />} />
+            <Route path="/tutorials/oacoap" element={<OACOAP />} />
+            <Route path="/tutorials/weightedpullups" element={<WeightedPullups />} />
 
             <Route path="/tutorials/situp" element={<Situp />} />
             <Route path="/tutorials/hollowbody" element={<HollowBody />} />
