@@ -20,7 +20,7 @@ const SECTIONS = [
       { title: "Gym vs Calisthenics", to: "/training/gymvscalisthenics", badge: "NEW" },
       { title: "Full Body vs Split Training", to: "/training/fullbodyvssplit", badge: "NEW" },
       { title: "Rest & Recovery", to: "/training/restandrecovery", badge: "NEW" },
-      { title: "Conditioning & Activation", to: "/tutorials/incomplete" },
+      { title: "Conditioning & Activation", to: "/training/conditioningactivation" },
     ],
   },
   {
@@ -48,7 +48,7 @@ const SECTIONS = [
     title: "skill guides",
     guides: [
       { title: "Handstand Guide", to: "/training/handstandguide" },
-      { title: "Planche Guide", to: "/tutorials/incomplete" },
+      { title: "Planche Guide", to: "/training/plancheguide" },
       { title: "Front Lever Guide", to: "/training/frontleverguide" },
     ],
   },

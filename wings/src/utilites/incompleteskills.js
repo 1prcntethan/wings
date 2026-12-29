@@ -1,11 +1,5 @@
 export const incompleteList = [
   "Back Lever",
-  "Straddle Planche PU",
-  "Half Lay Planche",
-  "Full Planche",
-  "Full Planche PU",
-  "One Arm Planche",
-  "Maltese",
   "Full FL Row",
   "Front Lever Touch",
   "Assisted Pistol Squat",

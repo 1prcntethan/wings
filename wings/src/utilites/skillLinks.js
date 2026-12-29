@@ -13,12 +13,12 @@ export const skillLinks = new Map([
     ["Back Lever", "back lever"],
     ["Super Adv. Tuck PL", "/tutorials/superadvtuckpl"],
     ["Straddle Planche", "/tutorials/straddlepl"],
-    ["Straddle Planche PU", "straddle planche pu"],
-    ["Half Lay Planche", "half lay planche"],
-    ["Full Planche", "full planche"],
-    ["Full Planche PU", "full planche pu"],
-    ["One Arm Planche", "one arm planche"],
-    ["Maltese", "maltese"],
+    ["Straddle Planche PU", "/tutorials/straddleplpu"],
+    ["Half Lay Planche", "/tutorials/halflaypl"],
+    ["Full Planche", "/tutorials/fullpl"],
+    ["Full Planche PU", "/tutorials/fullplpu"],
+    ["One Arm Planche", "/tutorials/oapl"],
+    ["Maltese", "/tutorials/maltese"],
   
     //HORIZONTAL PUSH SKILLS ^^^
   

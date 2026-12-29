@@ -75,6 +75,19 @@ export const creatorGuides = new Map([
       "https://www.youtube.com/embed/jUWbYDcujBU",
     ],
   ],
+  ["straddle-pl-pu", ["https://www.youtube.com/embed/NkY2ekiQFpU"]],
+  ["half-lay-pl", ["https://www.youtube.com/embed/Y5JhUQDHOew"]],
+  [
+    "full-pl",
+    [
+      "https://www.youtube.com/embed/L5hMFZpLi0o",
+      "https://www.youtube.com/embed/tXsk8Ip1ZPs",
+      "https://www.youtube.com/embed/LgPG0MZPI84",
+    ],
+  ],
+  ["full-pl-pu", ["https://www.youtube.com/embed/C9yattH2D2U"]],
+  ["oapl", ["https://www.youtube.com/embed/YE58aV4qtTA"]],
+  ["maltese", ["https://www.youtube.com/embed/BTzJPpLk4zE"]],
 
   [
     "pike-pu",
