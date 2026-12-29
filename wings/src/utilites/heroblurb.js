@@ -47,7 +47,7 @@ export const heroBlurb = new Map([
   ],
   [
     "straddle-pl",
-    "The Straddle Planche is an advanced planche progression used to build straight-arm pushing strength toward the full planche."
+    "The Straddle Planche is an advanced planche progression used to build straight-arm pushing strength toward the full planche. It is a major milestone in calisthenics."
   ],
 
 
