@@ -6,7 +6,7 @@
 .learn-page {
   width: min(480px, 100%);
   margin: 0 auto;
-  padding: 6px 16px 24px;
+  padding: 28px 16px 24px;
   font-family: "Fira Sans", sans-serif;
   font-weight: 200;
   color: #f3f3f3;
@@ -28,7 +28,7 @@
 }
 
 .learn-page h1 {
-  margin: 6px 2px 14px;
+  margin: 0 2px 14px;
   font-size: 24px;
   line-height: 1;
   letter-spacing: -0.5px;

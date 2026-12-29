@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   countLoggedSets,
+  dateIsTooOld,
+  effortsFromLegacyReps,
   formatTrainedTime,
+  statsFromAggregate,
   groupArchiveLogs,
   historyPlaceholders,
   rangeBounds,
@@ -100,6 +103,54 @@ test("a workout credits the streak only on the fitness day it was saved for", ()
   assert.equal(workoutDateCreditsStreak("2026-11-20", "2026-11-20"), true);
   assert.equal(workoutDateCreditsStreak("2026-11-19", "2026-11-20"), false);
   assert.equal(workoutDateCreditsStreak("", "2026-11-20"), false);
+});
+
+test("free-text reps are kept when an old log is opened", () => {
+  assert.deepEqual(effortsFromLegacyReps("8", 3), ["8", "8", "8"]);
+  assert.deepEqual(effortsFromLegacyReps("8, 8, 6", 3), ["8", "8", "6"]);
+  assert.deepEqual(effortsFromLegacyReps("10s", 2), ["10s", ""]);
+  assert.deepEqual(effortsFromLegacyReps("8, 8, 6", 0), ["8", "8", "6"]);
+});
+
+test("editing keeps a workout date older than a year", () => {
+  const today = new Date(2026, 11, 1);
+  assert.equal(dateIsTooOld("2024-01-15", today, "2024-01-15"), false);
+  assert.equal(dateIsTooOld("2024-01-15", today, undefined), true);
+  assert.equal(dateIsTooOld("2026-11-01", today, undefined), false);
+});
+
+test("set totals count legacy logs and only flag a partial scan", () => {
+  const legacy = { sections: { primary: [{ name: "Dip", sets: "5" }] } };
+  const complete = statsFromAggregate({
+    workouts: 2,
+    summedSets: 4,
+    storedSetLogs: 2,
+    logs: null,
+    durationSec: null,
+    timedWorkouts: 0,
+  });
+  assert.equal(complete.sets, 4);
+  assert.equal(complete.partialSets, false);
+  const derived = statsFromAggregate({
+    workouts: 2,
+    summedSets: 4,
+    storedSetLogs: 1,
+    logs: [{ setCount: 4 }, legacy],
+    durationSec: 60,
+    timedWorkouts: 1,
+  });
+  assert.equal(derived.sets, 9);
+  assert.equal(derived.partialSets, false);
+  const partial = statsFromAggregate({
+    workouts: 3,
+    summedSets: 4,
+    storedSetLogs: 1,
+    logs: [{ setCount: 4 }],
+    durationSec: null,
+    timedWorkouts: 0,
+  });
+  assert.equal(partial.partialSets, true);
+  assert.equal(partial.sets, 4);
 });
 
 test("duration minutes are optional and capped at four hours", () => {

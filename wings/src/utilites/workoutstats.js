@@ -117,6 +117,68 @@ export function historyPlaceholders(archive) {
   }));
 }
 
+export function effortsFromLegacyReps(reps, count) {
+  const legacy = String(reps ?? "").trim();
+  const parts = legacy
+    ? legacy.split(",").map((value) => value.trim()).filter((value) => value !== "")
+    : [];
+  const target = Number.isInteger(count) && count > 0 ? count : 0;
+  if (parts.length === 1 && target > 1 && /^\d+(\.\d)?$/.test(parts[0])) {
+    return Array.from({ length: target }, () => parts[0]);
+  }
+  if (target === 0) return parts;
+  const efforts = parts.slice(0, target);
+  while (efforts.length < target) efforts.push("");
+  return efforts;
+}
+
+export function dateIsTooOld(date, today, originalDate) {
+  if (typeof originalDate === "string" && originalDate.length > 0 && date === originalDate) {
+    return false;
+  }
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return true;
+  const [year, month, day] = date.split("-").map(Number);
+  const entered = new Date(year, month - 1, day);
+  const earliest = new Date(today);
+  earliest.setHours(0, 0, 0, 0);
+  earliest.setDate(earliest.getDate() - 366);
+  return entered < earliest;
+}
+
+const DERIVE_SET_LIMIT = 500;
+
+export function statsFromAggregate({
+  workouts,
+  summedSets,
+  storedSetLogs,
+  logs,
+  durationSec,
+  timedWorkouts,
+  deriveLimit = DERIVE_SET_LIMIT,
+}) {
+  const total = Number(workouts) || 0;
+  const stored = Number(storedSetLogs);
+  const summed = Number(summedSets) || 0;
+  const base = {
+    workouts: total,
+    sets: summed,
+    durationSec,
+    timedWorkouts,
+    partialSets: false,
+  };
+  if (total === 0 || (Number.isInteger(stored) && stored >= total)) return base;
+  if (!Array.isArray(logs) || total > deriveLimit || logs.length < total) {
+    return { ...base, partialSets: true };
+  }
+  return {
+    workouts: total,
+    sets: summarizeLogs(logs).sets,
+    durationSec,
+    timedWorkouts,
+    partialSets: false,
+  };
+}
+
 export function countLoggedSets(sections) {
   if (!sections || typeof sections !== "object") return 0;
   let total = 0;

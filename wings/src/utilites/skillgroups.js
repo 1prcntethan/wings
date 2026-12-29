@@ -108,6 +108,10 @@ export function highestReached(userSkills, catalog = skillCatalog()) {
   return reached;
 }
 
+export function inProgressReached(userSkills, catalog = skillCatalog()) {
+  return highestReached(userSkills, catalog).filter((skill) => skill.progress !== 3);
+}
+
 export function masteredCount(skills, userSkills) {
   return skills.filter((skill) => Number(userSkills?.[skill.id]) === 3).length;
 }
