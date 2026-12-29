@@ -8,6 +8,17 @@ import { initSentry } from "./config/sentry.js";
 
 const CHUNK_RELOAD = "wings-chunk-reload";
 
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type !== "WINGS_PROMPT_CHECK") return;
+    event.ports?.[0]?.postMessage({
+      type: "WINGS_PROMPT_READY",
+      prompt: true,
+      hasController: Boolean(navigator.serviceWorker.controller),
+    });
+  });
+}
+
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
   try {

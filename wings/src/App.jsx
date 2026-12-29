@@ -9,6 +9,7 @@ import TabBar from "./components/tabbar";
 import { InstallSheet } from "./components/installguide";
 import { UpdateToast } from "./components/updatetoast.jsx";
 import { ExpiredSessionSaver } from "./components/sessionexpiry.jsx";
+import { designPreviewRequested } from "./utilites/designpreview.js";
 
 function guidePage(page) {
   return (
@@ -106,6 +107,9 @@ const FullBodyVsSplit = lazyNamed(() => import("./pages/guides/fullbodyvssplit")
 const RestAndRecovery = lazyNamed(() => import("./pages/guides/restandrecovery"), "RestAndRecovery");
 const GeneralNutrition = lazyNamed(() => import("./pages/guides/generalnutrition"), "GeneralNutrition");
 const ConditioningActivation = lazyNamed(() => import("./pages/guides/conditioningactivation"), "ConditioningActivation");
+const Squad = lazyNamed(() => import("./pages/squad"), "Squad");
+const SquadJoin = lazyNamed(() => import("./pages/squadjoin"), "SquadJoin");
+const SquadSettings = lazyNamed(() => import("./pages/squadsettings"), "SquadSettings");
 
 
 function ScrollToTop({ children }) {
@@ -121,8 +125,7 @@ function ScrollToTop({ children }) {
 function App() {
   const { currentUser, loading, dbReady } = useAuth();
   const pending = loading || !dbReady;
-  const preview = import.meta.env.DEV
-    && new URLSearchParams(window.location.search).get("preview") === "1";
+  const preview = designPreviewRequested();
 
   useEffect(() => {
     try {
@@ -170,7 +173,21 @@ function App() {
             <Route path="/login" element={guestOnly(<LoginPage />)} />
             <Route path="/createaccount" element={guestOnly(<CreateAccountPage />)} />
             <Route path="/dashboard" element={signedIn(<Dashboard />)} />
-            <Route path="/settings" element={pending ? <Loading /> : currentUser ? <Settings /> : <Navigate to="/" />} />
+            <Route path="/squad" element={signedIn(<Squad />)} />
+            <Route path="/squad/join/:code" element={<SquadJoin />} />
+            <Route path="/squad/settings" element={signedIn(<SquadSettings />)} />
+            <Route
+              path="/settings"
+              element={
+                preview
+                  ? <Settings />
+                  : pending
+                    ? <Loading />
+                    : currentUser
+                      ? <Settings />
+                      : <Navigate to="/" />
+              }
+            />
             <Route path="/resetpassword" element={guestOnly(<ResetPasswordPage />)} />
 
             <Route path="/training/beginnerguide" element={guidePage(<BeginnerGuide />)} />
