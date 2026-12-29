@@ -10,8 +10,8 @@ export function SquadStats({ overview, range, onRange }) {
         <button type="button" aria-pressed={range === "week"} onClick={() => onRange("week")}>
           this week
         </button>
-        <button type="button" aria-pressed={range === "last7"} onClick={() => onRange("last7")}>
-          last 7 days
+        <button type="button" aria-pressed={range === "last14"} onClick={() => onRange("last14")}>
+          last 14 days
         </button>
       </div>
       <div className="squad-stats">

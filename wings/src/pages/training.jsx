@@ -1,264 +1,198 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Footer from "../components/footer";
 import Navbar from "../components/navbar";
 import "./training.css";
-import { Link } from "react-router-dom";
+
+const SECTIONS = [
+  {
+    id: "beginners",
+    title: "for beginners",
+    guides: [
+      { title: "Beginner Guide", to: "/training/beginnerguide", featured: true },
+    ],
+  },
+  {
+    id: "fundamentals",
+    title: "calisthenics fundamentals",
+    guides: [
+      { title: "Progressive Overload in Calisthenics", to: "/training/progoverload" },
+      { title: "Gym vs Calisthenics", to: "/training/gymvscalisthenics", badge: "NEW" },
+      { title: "Full Body vs Split Training", to: "/training/fullbodyvssplit", badge: "NEW" },
+      { title: "Rest & Recovery", to: "/training/restandrecovery", badge: "NEW" },
+      { title: "Conditioning & Activation", to: "/tutorials/incomplete" },
+    ],
+  },
+  {
+    id: "paths",
+    title: "skill paths",
+    layout: "grid",
+    guides: [
+      { title: "Push Roadmap", to: "/training/pushrmp" },
+      { title: "Pull Roadmap", to: "/training/pullrmp" },
+      { title: "Legs Roadmap", to: "/tutorials/incomplete" },
+    ],
+  },
+  {
+    id: "training-101",
+    title: "training 101",
+    guides: [
+      { title: "Structuring a Calisthenics Workout (Beginner)", to: "/training/beginnerworkout" },
+      { title: "Structuring a Calisthenics Workout (Intermediate)", to: "/training/intermediateworkout" },
+      { title: "Strengthening your Core", to: "/tutorials/incomplete" },
+      { title: "Training Legs", to: "/tutorials/incomplete" },
+    ],
+  },
+  {
+    id: "skill-guides",
+    title: "skill guides",
+    guides: [
+      { title: "Handstand Guide", to: "/training/handstandguide" },
+      { title: "Planche Guide", to: "/tutorials/incomplete" },
+      { title: "Front Lever Guide", to: "/training/frontleverguide" },
+    ],
+  },
+  {
+    id: "nutrition",
+    title: "nutrition",
+    guides: [
+      { title: "General Nutrition Guide", to: "/training/generalnutrition", badge: "NEW" },
+      { title: "Bulking vs Cutting Guide", to: "/tutorials/incomplete" },
+    ],
+  },
+  {
+    id: "misc",
+    title: "misc. guides",
+    guides: [
+      { title: "Breaking Through Plateaus", to: "/tutorials/incomplete" },
+      { title: "Setting Realistic Goals", to: "/tutorials/incomplete" },
+    ],
+  },
+  {
+    id: "docs",
+    title: "google docs version",
+    guides: [
+      {
+        title: "Access Google Docs Version",
+        to: "https://docs.google.com/document/d/1keXgZXvrRFLEFaAw4keN0_vhmzMaIJ27uA-OcP2Q59A/edit?usp=sharing",
+        external: true,
+      },
+    ],
+  },
+];
+
+function matchesGuide(guide, needle) {
+  const haystack = `${guide.title} ${guide.badge || ""}`.toLowerCase();
+  return haystack.includes(needle);
+}
+
+function TrainingRow({ guide }) {
+  const meta = (
+    <>
+      <span className="training-row-title">{guide.title}</span>
+      <span className="training-row-meta">
+        {guide.badge ? <span className="training-badge">{guide.badge}</span> : null}
+        <span className="training-read">{guide.external ? "open" : "read"}</span>
+      </span>
+    </>
+  );
+
+  if (guide.external) {
+    return (
+      <li>
+        <a
+          href={guide.to}
+          className="training-row"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {meta}
+        </a>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link to={guide.to} className={`training-row${guide.featured ? " training-row--featured" : ""}`}>
+        {meta}
+      </Link>
+    </li>
+  );
+}
+
+function TrainingTile({ guide }) {
+  return (
+    <Link to={guide.to} className="training-tile">
+      <span className="training-tile-title">{guide.title}</span>
+      <span className="training-read">read</span>
+    </Link>
+  );
+}
 
 export function Training() {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+
+  const sections = useMemo(() => {
+    if (!needle) return SECTIONS;
+    return SECTIONS.map((section) => ({
+      ...section,
+      guides: section.guides.filter((guide) => matchesGuide(guide, needle)),
+    })).filter((section) => section.guides.length > 0);
+  }, [needle]);
+
   return (
     <>
       <Navbar />
+      <main className="training-page" data-screen="training" data-ready="ready">
+        <p className="training-kicker">learn</p>
+        <h1 className="training-title">training</h1>
+        <label className="training-search">
+          <span className="training-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m20 20-4.2-4.2" />
+            </svg>
+          </span>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search training guides"
+          />
+        </label>
 
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">for beginners</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/beginnerguide" className="guide-link">
-                <button className="guide-button">
-                  Beginner Guide
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+        {sections.length === 0 && (
+          <p className="training-empty">No guides match that search.</p>
+        )}
 
-      <br />
-      <br />
-      <br />
+        {sections.map((section) => (
+          <section key={section.id} className="training-section" aria-labelledby={`training-${section.id}`}>
+            <h2 className="training-section-title" id={`training-${section.id}`}>
+              {section.title}
+            </h2>
+            {section.layout === "grid" ? (
+              <div className="training-card training-card--grid">
+                {section.guides.map((guide) => (
+                  <TrainingTile key={guide.to + guide.title} guide={guide} />
+                ))}
+              </div>
+            ) : (
+              <div className="training-card">
+                <ul className="training-list">
+                  {section.guides.map((guide) => (
+                    <TrainingRow key={guide.to + guide.title} guide={guide} />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        ))}
 
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">calisthenics fundamentals</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/progoverload" className="guide-link">
-                <button className="guide-button">
-                  Progressive Overload in Calisthenics
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/gymvscalisthenics" className="guide-link">
-                <button className="guide-button">
-                  Gym vs Calisthenics
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/fullbodyvssplit" className="guide-link">
-                <button className="guide-button">
-                  Full Body vs Split Training
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/restandrecovery" className="guide-link">
-                <button className="guide-button">
-                  Rest & Recovery
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Conditioning & Activation
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">skill paths</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/pushrmp" className="guide-link">
-                <button className="guide-button">
-                  Push Roadmap
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/pullrmp" className="guide-link">
-                <button className="guide-button">
-                  Pull Roadmap
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Legs Roadmap
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">trAining 101</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/beginnerworkout" className="guide-link">
-                <button className="guide-button">
-                  Structuring a Calisthenics Workout (Beginner)
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/intermediateworkout" className="guide-link">
-                <button className="guide-button">
-                  Structuring a Calisthenics Workout (Intermediate)
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Strengthening your Core
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Training Legs
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">skill guides</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/handstandguide" className="guide-link">
-                <button className="guide-button">
-                  Handstand Guide
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Planche Guide
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/training/frontleverguide" className="guide-link">
-                <button className="guide-button">
-                  Front Lever Guide
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">nutrition</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/training/generalnutrition" className="guide-link">
-                <button className="guide-button">
-                  General Nutrition Guide
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Bulking vs Cutting guide
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">Misc. Guides</div>
-          <div className="training-column">
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Breaking Through Plateaus
-                </button>
-              </Link>
-            </div>
-            <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
-                <button className="guide-button">
-                  Setting Realistic Goals
-                </button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-
-      <div className="flex-container">
-        <div className="training-container">
-          <div className="training-header">google docs version</div>
-          <div className="training-column">
-            <div className="item">
-              <a
-                href="https://docs.google.com/document/d/1keXgZXvrRFLEFaAw4keN0_vhmzMaIJ27uA-OcP2Q59A/edit?usp=sharing"
-                className="guide-link"
-                target="_blank"
-                rel="noopener"
-              >
-                <span className="guide-button">
-                  Access Google Docs Version
-                </span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-
+        <p className="training-foot">
+          <Link to="/learn">back to learn hub</Link>
+        </p>
+      </main>
       <Footer />
     </>
   );

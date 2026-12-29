@@ -9,6 +9,7 @@ import TabBar from "./components/tabbar";
 import { InstallSheet } from "./components/installguide";
 import { UpdateToast } from "./components/updatetoast.jsx";
 import { ExpiredSessionSaver } from "./components/sessionexpiry.jsx";
+import { designPreviewRequested } from "./utilites/designpreview.js";
 
 function guidePage(page) {
   return (
@@ -122,8 +123,7 @@ function ScrollToTop({ children }) {
 function App() {
   const { currentUser, loading, dbReady } = useAuth();
   const pending = loading || !dbReady;
-  const preview = import.meta.env.DEV
-    && new URLSearchParams(window.location.search).get("preview") === "1";
+  const preview = designPreviewRequested();
 
   useEffect(() => {
     try {
@@ -174,7 +174,18 @@ function App() {
             <Route path="/squad" element={signedIn(<Squad />)} />
             <Route path="/squad/join/:code" element={<SquadJoin />} />
             <Route path="/squad/settings" element={signedIn(<SquadSettings />)} />
-            <Route path="/settings" element={pending ? <Loading /> : currentUser ? <Settings /> : <Navigate to="/" />} />
+            <Route
+              path="/settings"
+              element={
+                preview
+                  ? <Settings />
+                  : pending
+                    ? <Loading />
+                    : currentUser
+                      ? <Settings />
+                      : <Navigate to="/" />
+              }
+            />
             <Route path="/resetpassword" element={guestOnly(<ResetPasswordPage />)} />
 
             <Route path="/training/beginnerguide" element={guidePage(<BeginnerGuide />)} />

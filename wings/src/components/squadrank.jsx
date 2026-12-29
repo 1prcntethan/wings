@@ -28,13 +28,21 @@ export function SquadRankCard({ group }) {
             aria-valuenow={group?.score || 0}
             aria-label={`${group?.name || "unranked"} rank`}
           >
-            <span style={{ width: `${fill}%` }} />
+            <span
+              style={{
+                width: `${fill}%`,
+                "--fill": `${Math.max(fill / 100, 0.001)}`,
+              }}
+            />
           </div>
           <p className="squad-rank-next">
             {group?.until == null ? "max rank reached" : `${group.until} Rp to ${group.next}`}
           </p>
+          <p className="squad-note squad-rank-how">
+            Member skill Rp (60%) + avg training days (40%).
+          </p>
           <p className="squad-note">
-            avg {Math.round(group?.avgRp || 0)} Rp · {dayLabel(group?.avgDays)} this week
+            {Math.round(group?.avgRp || 0)} avg skill Rp · {dayLabel(group?.avgDays)} this week
           </p>
         </div>
       </div>

@@ -172,6 +172,7 @@ export function SquadSettings() {
                       key={id}
                       place={ownerRow ? "★" : "·"}
                       username={member.username}
+                      avatarId={member.avatarId}
                       rankName={member.rank}
                       note={member.role}
                       days={slice.days}

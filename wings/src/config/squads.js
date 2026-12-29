@@ -14,6 +14,7 @@ import {
 import { db } from "./firebase";
 import { formatDate, getFitnessDateObject, getUserDoc } from "./firestore.js";
 import { reportError } from "./sentry.js";
+import { storedAvatarId } from "../utilites/avatars.js";
 import {
   SQUAD_MAX_MEMBERS,
   SQUAD_NAME_RULE,
@@ -146,6 +147,7 @@ function memberCreate(uid, role, ownerUid, summary) {
   return {
     uid,
     username: summary.username,
+    avatarId: summary.avatarId || "",
     role,
     ownerUid,
     joinedAt: serverTimestamp(),
@@ -579,6 +581,7 @@ export async function syncSquadSummary(uid, { force = false } = {}) {
   const summary = summaryFor(username, stored.role, user, logs, todayKey);
   await updateDoc(mineRef, {
     username: summary.username,
+    avatarId: summary.avatarId || "",
     streak: summary.streak,
     rp: summary.rp,
     totalRP: summary.totalRP,
@@ -589,6 +592,21 @@ export async function syncSquadSummary(uid, { force = false } = {}) {
     syncedAt: serverTimestamp(),
   });
   dirtySummaries.delete(uid);
+  return { synced: true };
+}
+
+export async function syncMemberAvatar(uid, avatarId) {
+  const next = storedAvatarId(avatarId);
+  if (next == null) return { synced: false, reason: "avatar" };
+  const pointer = await readPointer(uid, { fresh: true });
+  if (!pointer?.squadId) return { synced: false, reason: "none" };
+  const mineRef = memberRef(pointer.squadId, uid);
+  const mineSnap = await getDoc(mineRef);
+  if (!mineSnap.exists()) return { synced: false, reason: "stale" };
+  await updateDoc(mineRef, {
+    avatarId: next,
+    syncedAt: serverTimestamp(),
+  });
   return { synced: true };
 }
 

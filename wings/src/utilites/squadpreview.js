@@ -1,11 +1,26 @@
 import { formatDate, getFitnessDateObject } from "../config/firestore.js";
+import { designPreviewRequested } from "./designpreview.js";
 import { statsFromLogs } from "./squadstats.js";
 
+const SQUAD_PREVIEW_SESSION_KEY = "wings-squad-preview";
+
 export function squadPreviewScreen() {
-  if (!import.meta.env.DEV) return "";
+  if (!designPreviewRequested()) return "";
   const params = new URLSearchParams(window.location.search);
-  if (params.get("preview") !== "1") return "";
-  return params.get("squad") || "";
+  const fromUrl = params.get("squad");
+  if (fromUrl) {
+    try {
+      sessionStorage.setItem(SQUAD_PREVIEW_SESSION_KEY, fromUrl);
+    } catch {
+      // Fall back to default for this navigation.
+    }
+    return fromUrl;
+  }
+  try {
+    return sessionStorage.getItem(SQUAD_PREVIEW_SESSION_KEY) || "home";
+  } catch {
+    return "home";
+  }
 }
 
 function logsOn(todayKey, daysBack, seconds, sets) {
@@ -32,6 +47,7 @@ export function previewSquadHome() {
       id: "preview-ada",
       uid: "preview-ada",
       username: "ada",
+      avatarId: "pull-up",
       role: "owner",
       ownerUid: "preview-ada",
       joinedAt: joined,
@@ -46,6 +62,7 @@ export function previewSquadHome() {
       id: "preview-bea",
       uid: "preview-bea",
       username: "bea",
+      avatarId: "full-planche",
       role: "member",
       ownerUid: "preview-ada",
       joinedAt: joined,
@@ -60,6 +77,7 @@ export function previewSquadHome() {
       id: "preview-cy",
       uid: "preview-cy",
       username: "cy",
+      avatarId: "initials",
       role: "member",
       ownerUid: "preview-ada",
       joinedAt: joined,
