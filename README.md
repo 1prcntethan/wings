@@ -35,6 +35,7 @@ Most fitness apps are built around gym equipment and generic programming. WINGS 
 - Real-time sync via Firebase (progress persists across devices)
 - Daily streak system to encourage daily progress and user engagement
 - Competitive ranked system based on streak length and learned skill difficulty
+- Squads — an invite-only group of up to 10, with a shared week, a squad tier, and a link or code to join
 - Clean, minimal, aesthetic UI, designed for the user
 - Dashboard with your streak, rank progress, and the skills you're in the middle of
 - Workout log — filters, time ranges, stats, and copy, edit, share, or delete. The play button copies a log and starts it
