@@ -73,6 +73,10 @@ export const heroBlurb = new Map([
     "maltese",
     "The Maltese is an elite gymnastics and calisthenics straight-arm hold where your entire body hovers horizontally at hand height between widely spread locked arms."
   ],
+  [
+    "back-lever",
+    "The Back Lever is a classic straight-arm static skill where you suspend your body face-down and parallel to the ground behind your locked arms, building bicep and shoulder strength."
+  ],
 
   [
     "pike-pu",
@@ -162,6 +166,14 @@ export const heroBlurb = new Map([
     "full-fl",
     "The Full Front Lever is the most common target skill for pull in calisthenics, and it's an amazing feat of strength in the back, arms and core."
   ],
+  [
+    "full-fl-row",
+    "The Full Front Lever Row is an elite horizontal pulling movement where you row your waist all the way to the bar from a straight-body front lever without breaking your body line."
+  ],
+  [
+    "fl-touch",
+    "The Front Lever Touch is an S-tier horizontal pull skill where you hold your straight body parallel to the ground with your hips pressed directly against the bar using bent arms."
+  ],
 
   [
     "deadhang",
@@ -190,6 +202,30 @@ export const heroBlurb = new Map([
   [
     "muscle-up",
     "The Muscle-up is an impressive pulling and pushing exercise that combines the pull-up and the dip. It's a realistic calisthenics goal and is one of the easiest but most impressive skills to obtain."
+  ],
+  [
+    "archer-pullup",
+    "The Archer Pull-up is an intermediate unilateral pulling exercise where you pull toward one hand while keeping the other arm straight, bridging regular pull-ups to one-arm work."
+  ],
+  [
+    "clean-muscle-up",
+    "The Clean Muscle-Up is an advanced strict muscle-up performed with straight legs, zero kipping, and a smooth transition from hang to straight-bar dip through pure pulling strength."
+  ],
+  [
+    "assisted-oac",
+    "The Assisted One Arm Chin-Up uses a band, pulley, towel, or finger assistance with an underhand grip to safely build the bicep, lat, and elbow strength needed for one-arm pulling."
+  ],
+  [
+    "assisted-oap",
+    "The Assisted One Arm Pull-Up trains the stricter overhand one-arm pull using bands, pulleys, or a strap, overloading your lats, forearms, and grip toward a full unassisted OAP."
+  ],
+  [
+    "oac-oap",
+    "The One Arm Chin-Up and One Arm Pull-Up are landmark vertical pulling skills where you pull your entire bodyweight from a dead hang to chin-over-bar using only a single arm."
+  ],
+  [
+    "weighted-pull-up",
+    "Weighted Pull-ups add external load via a dip belt or vest to the standard pull-up, giving you scalable progressive overload that skyrockets strength for OAP, Muscle-Ups, and FL."
   ],
 
   [

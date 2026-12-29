@@ -211,7 +211,7 @@ export function Training() {
           <div className="training-header">Misc. Guides</div>
           <div className="training-column">
             <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
+              <Link to="/training/breakingplateaus" className="guide-link">
                 <button className="guide-button">
                   Breaking Through Plateaus
                 </button>

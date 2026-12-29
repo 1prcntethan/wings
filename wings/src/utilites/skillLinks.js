@@ -10,7 +10,7 @@ export const skillLinks = new Map([
     ["Adv. Tuck Planche", "/tutorials/advtuckpl"],
     ["Adv. Tuck Planche PU", "/tutorials/advtuckplpu"],
     ["90 Degree Hold", "/tutorials/ninetydeghold"],
-    ["Back Lever", "back lever"],
+    ["Back Lever", "/tutorials/backlever"],
     ["Super Adv. Tuck PL", "/tutorials/superadvtuckpl"],
     ["Straddle Planche", "/tutorials/straddlepl"],
     ["Straddle Planche PU", "/tutorials/straddleplpu"],
@@ -53,8 +53,8 @@ export const skillLinks = new Map([
     ["Straddle FL Row", "/tutorials/straddleflrow"],
     ["Half Lay FL", "/tutorials/halflayfl"],
     ["Full Front Lever", "/tutorials/fullfl"],
-    ["Full FL Row", "full fl row"],
-    ["Front Lever Touch", "front lever touch"],
+    ["Full FL Row", "/tutorials/fullflrow"],
+    ["Front Lever Touch", "/tutorials/fltouch"],
   
     // HORIZONTAL PULL SKILLS^^^
   
@@ -66,12 +66,12 @@ export const skillLinks = new Map([
     ["Chest Pull-up", "/tutorials/chestpullup"],
     ["Waist Pull-up", "/tutorials/waistpullup"],
     ["Muscle-Up", "/tutorials/muscleup"],
-    ["Archer Pull-up", "archer pull-up"],
-    ["Clean Muscle-Up", "clean muscle-up"],
-    ["Assisted OAC", "assisted oac"],
-    ["Assisted OAP", "assisted oap"],
-    ["OAC/OAP", "oac/oap"],
-    ["Weighted Pull-ups", "weighted pull-ups"],
+    ["Archer Pull-up", "/tutorials/archerpullup"],
+    ["Clean Muscle-Up", "/tutorials/cleanmuscleup"],
+    ["Assisted OAC", "/tutorials/assistedoac"],
+    ["Assisted OAP", "/tutorials/assistedoap"],
+    ["OAC/OAP", "/tutorials/oacoap"],
+    ["Weighted Pull-ups", "/tutorials/weightedpullups"],
     ["Butterfly", "butterfly"],
   
     //VERTICAL PULL SKILLS ^^
