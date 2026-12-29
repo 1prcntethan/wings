@@ -110,7 +110,7 @@ export function AssistPu() {
         link2="#"
         link3="#"
         link4="/tutorials/pushup"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="NA"
         svg2="NA"
         svg3="assisted-pushup"

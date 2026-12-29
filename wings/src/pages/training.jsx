@@ -159,7 +159,7 @@ export function Training() {
               </Link>
             </div>
             <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
+              <Link to="/training/plancheguide" className="guide-link">
                 <button className="guide-button">
                   Planche Guide
                 </button>

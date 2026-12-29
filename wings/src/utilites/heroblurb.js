@@ -49,9 +49,30 @@ export const heroBlurb = new Map([
     "straddle-pl",
     "The Straddle Planche is an advanced planche progression used to build straight-arm pushing strength toward the full planche. It is a major milestone in calisthenics."
   ],
-
-
-
+  [
+    "straddle-pl-pu",
+    "The Straddle Planche Pushup is an advanced dynamic planche exercise that combines bent-arm and straight-arm pushing strength to build toward the full planche and full planche pushup."
+  ],
+  [
+    "half-lay-pl",
+    "The Half Lay Planche is the last major planche progression before the full planche. It bridges the gap from straddle by keeping your thighs together with bent knees."
+  ],
+  [
+    "full-pl",
+    "The Full Planche is the trademark push skill in calisthenics, holding your body straight and parallel to the ground on locked arms. It is an elite feat of shoulder and core strength."
+  ],
+  [
+    "full-pl-pu",
+    "The Full Planche Pushup is an elite dynamic pushing skill that performs full bent-arm push-up reps directly from a full planche hold. It demands extreme shoulder and triceps strength."
+  ],
+  [
+    "oapl",
+    "The One Arm Planche is an elite unilateral pushing skill that holds your horizontal body on a single locked arm. It combines extreme shoulder strength with full-body balance."
+  ],
+  [
+    "maltese",
+    "The Maltese is an elite gymnastics and calisthenics straight-arm hold where your entire body hovers horizontally at hand height between widely spread locked arms."
+  ],
 
   [
     "pike-pu",
