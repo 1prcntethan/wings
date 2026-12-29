@@ -115,6 +115,7 @@ const GeneralNutrition = lazyNamed(() => import("./pages/guides/generalnutrition
 const ConditioningActivation = lazyNamed(() => import("./pages/guides/conditioningactivation"), "ConditioningActivation");
 const PlancheGuide = lazyNamed(() => import("./pages/guides/plancheguide"), "PlancheGuide");
 const BreakingPlateaus = lazyNamed(() => import("./pages/guides/breakingplateaus"), "BreakingPlateaus");
+const CreatorNote = lazyNamed(() => import("./pages/guides/creatornote"), "CreatorNote");
 const BackLever = lazyNamed(() => import("./pages/tutorials/backlever"), "BackLever");
 const FullFLRow = lazyNamed(() => import("./pages/tutorials/fullflrow"), "FullFLRow");
 const FLTouch = lazyNamed(() => import("./pages/tutorials/fltouch"), "FLTouch");
@@ -225,6 +226,7 @@ function App() {
             <Route path="/training/conditioningactivation" element={guidePage(<ConditioningActivation />)} />
             <Route path="/training/plancheguide" element={guidePage(<PlancheGuide />)} />
             <Route path="/training/breakingplateaus" element={guidePage(<BreakingPlateaus />)} />
+            <Route path="/training/creatornote" element={guidePage(<CreatorNote />)} />
 
             <Route path="/tutorials/pushup" element={<Pushup />} />
             <Route path="/tutorials/assistedpu" element={<AssistPu />} />

@@ -66,6 +66,7 @@ const SECTIONS = [
     guides: [
       { title: "Breaking Through Plateaus", to: "/training/breakingplateaus" },
       { title: "Setting Realistic Goals", to: "/tutorials/incomplete" },
+      { title: "Note from the Creator", to: "/training/creatornote" },
     ],
   },
   {
