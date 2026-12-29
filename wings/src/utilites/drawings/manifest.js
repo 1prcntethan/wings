@@ -243,6 +243,7 @@ export const heroKeys = {
   "adv-tuck-pl": "8e53e02b928c",
   "adv-tuck-pl-pu": "8836dfd05f77",
   "super-adv-tuck-pl": "833c141e70cf",
+  "straddle-pl": "d27ae256d9d4",
   "pike-pu": "35871b088deb",
   "crow-pose": "99c4dee762b0",
   "assisted-hs": "369bb3849aff",

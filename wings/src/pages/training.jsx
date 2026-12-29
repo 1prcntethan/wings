@@ -60,7 +60,7 @@ export function Training() {
               </Link>
             </div>
             <div className="item">
-              <Link to="/tutorials/incomplete" className="guide-link">
+              <Link to="/training/conditioningactivation" className="guide-link">
                 <button className="guide-button">
                   Conditioning & Activation
                 </button>

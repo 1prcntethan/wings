@@ -68,6 +68,13 @@ export const creatorGuides = new Map([
     ],
   ],
   ["adv-tuck-pl-pu", ["https://www.youtube.com/embed/6dEBUv-OJIg"]],
+  [
+    "straddle-pl",
+    [
+      "https://www.youtube.com/embed/V9LWMkorWoc",
+      "https://www.youtube.com/embed/jUWbYDcujBU",
+    ],
+  ],
 
   [
     "pike-pu",

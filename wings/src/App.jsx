@@ -87,6 +87,7 @@ const PushRmp = lazyNamed(() => import("./pages/guides/pushroadmap"), "PushRmp")
 const HandstandGuide = lazyNamed(() => import("./pages/guides/handstandguide"), "HandstandGuide");
 const AdvTuckPLPU = lazyNamed(() => import("./pages/tutorials/advtuckplpu"), "AdvTuckPLPU");
 const SuperAdvTuckPL = lazyNamed(() => import("./pages/tutorials/superadvtuckpl"), "SuperAdvTuckPL");
+const StraddlePL = lazyNamed(() => import("./pages/tutorials/straddlepl"), "StraddlePL");
 const Situp = lazyNamed(() => import("./pages/tutorials/situp"), "Situp");
 const HollowBody = lazyNamed(() => import("./pages/tutorials/hollowbody"), "HollowBody");
 const LsitComp = lazyNamed(() => import("./pages/tutorials/lsitcomp"), "LsitComp");
@@ -104,6 +105,7 @@ const GymVsCalisthenics = lazyNamed(() => import("./pages/guides/gymvscalistheni
 const FullBodyVsSplit = lazyNamed(() => import("./pages/guides/fullbodyvssplit"), "FullBodyVsSplit");
 const RestAndRecovery = lazyNamed(() => import("./pages/guides/restandrecovery"), "RestAndRecovery");
 const GeneralNutrition = lazyNamed(() => import("./pages/guides/generalnutrition"), "GeneralNutrition");
+const ConditioningActivation = lazyNamed(() => import("./pages/guides/conditioningactivation"), "ConditioningActivation");
 
 
 function ScrollToTop({ children }) {
@@ -186,6 +188,7 @@ function App() {
             <Route path="/training/fullbodyvssplit" element={guidePage(<FullBodyVsSplit />)} />
             <Route path="/training/restandrecovery" element={guidePage(<RestAndRecovery />)} />
             <Route path="/training/generalnutrition" element={guidePage(<GeneralNutrition />)} />
+            <Route path="/training/conditioningactivation" element={guidePage(<ConditioningActivation />)} />
 
             <Route path="/tutorials/pushup" element={<Pushup />} />
             <Route path="/tutorials/assistedpu" element={<AssistPu />} />
@@ -201,6 +204,7 @@ function App() {
               path="/tutorials/superadvtuckpl"
               element={<SuperAdvTuckPL />}
             />
+            <Route path="/tutorials/straddlepl" element={<StraddlePL />} />
             <Route
               path="/tutorials/ninetydeghold"
               element={<NinetyDegHold />}
