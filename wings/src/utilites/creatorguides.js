@@ -1,5 +1,47 @@
 export const creatorGuides = new Map([
   [
+    "victorian",
+    [
+      "https://www.youtube.com/embed/xnlfQo7oCaI",
+      "https://www.youtube.com/embed/xfctyrKEgXo"
+    ]
+  ],
+  [
+    "butterfly",
+    [
+      "https://www.youtube.com/embed/njX4cS7cRKY",
+      "https://www.youtube.com/embed/kmUjG-jX3M8"
+    ]
+  ],
+  [
+    "human-flag",
+    [
+      "https://www.youtube.com/embed/7EBd-Z3SYZ4",
+      "https://www.youtube.com/embed/CCICTF2W1V4"
+    ]
+  ],
+  [
+    "manna",
+    [
+      "https://www.youtube.com/embed/7r5HgYtuwSs",
+      "https://www.youtube.com/embed/oVG--o-Hgic"
+    ]
+  ],
+  [
+    "i-sit",
+    [
+      "https://www.youtube.com/embed/OTafvTME61E",
+      "https://www.youtube.com/embed/VdP4E1A6PlE"
+    ]
+  ],
+  [
+    "v-sit",
+    [
+      "https://www.youtube.com/embed/k_vG1umxVYQ",
+      "https://www.youtube.com/embed/u4GFwp7HVAM"
+    ]
+  ],
+  [
     "oa-flag",
     [
       "https://www.youtube.com/embed/hMRjwxPBqfE",

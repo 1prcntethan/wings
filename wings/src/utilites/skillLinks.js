@@ -72,7 +72,7 @@ export const skillLinks = new Map([
     ["Assisted OAP", "/tutorials/assistedoap"],
     ["OAC/OAP", "/tutorials/oacoap"],
     ["Weighted Pull-ups", "/tutorials/weightedpullups"],
-    ["Butterfly", "butterfly"],
+    ["Butterfly", "/tutorials/butterfly"],
   
     //VERTICAL PULL SKILLS ^^
   
@@ -94,11 +94,11 @@ export const skillLinks = new Map([
     ["L-sit Compression", "/tutorials/lsitcompression"],
     ["L-sit", "/tutorials/lsit"],
     ["Dragon Flag", "/tutorials/dragonflag"],
-    ["V-sit", "v-sit"],
-    ["I-sit", "i-sit"],
-    ["Manna", "manna"],
-    ["Human Flag", "human flag"],
-    ["Victorian", "victorian"]
+    ["V-sit", "/tutorials/vsit"],
+    ["I-sit", "/tutorials/isit"],
+    ["Manna", "/tutorials/manna"],
+    ["Human Flag", "/tutorials/humanflag"],
+    ["Victorian", "/tutorials/victorian"]
 
   ]);
   

@@ -57,7 +57,7 @@ const SECTIONS = [
     title: "nutrition",
     guides: [
       { title: "General Nutrition Guide", to: "/training/generalnutrition", badge: "NEW" },
-      { title: "Bulking vs Cutting Guide", to: "/tutorials/incomplete" },
+      { title: "Bulking vs Cutting Guide", to: "/training/bulkingvscutting" },
     ],
   },
   {
@@ -65,7 +65,7 @@ const SECTIONS = [
     title: "misc. guides",
     guides: [
       { title: "Breaking Through Plateaus", to: "/training/breakingplateaus" },
-      { title: "Setting Realistic Goals", to: "/tutorials/incomplete" },
+      { title: "Setting Realistic Goals", to: "/training/settingrealisticgoals" },
       { title: "Note from the Creator", to: "/training/creatornote" },
     ],
   },

@@ -32,3 +32,10 @@
     aspect-ratio: 16 / 9;
     border: 0;
 }
+
+.yt-tutorial-note {
+    width: min(860px, 100%);
+    color: #f3f3f3;
+    line-height: 1.5;
+    margin: 0 0 16px;
+}

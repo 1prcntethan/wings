@@ -92,13 +92,13 @@ export function Lsit() {
         link1="/tutorials/situp"
         link2="/tutorials/lsitcompression"
         link3="/tutorials/lsit"
-        link4="#"
-        link5="#"
+        link4="/tutorials/vsit"
+        link5="/tutorials/manna"
         svg1="situp"
         svg2="l-sit-comp"
         svg3="l-sit"
-        svg4=""
-        svg5=""
+        svg4="v-sit"
+        svg5="manna"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

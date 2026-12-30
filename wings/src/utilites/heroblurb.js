@@ -2,6 +2,30 @@ import "../components/heroblurb.css";
 
 export const heroBlurb = new Map([
   [
+    "victorian",
+    "The Victorian is an advanced straight arm static skill performed on gymnastics rings where you hold your body face up and parallel to the ground at the same height as the rings."
+  ],
+  [
+    "butterfly",
+    "The Butterfly is an advanced straight arm pulling exercise performed on gymnastics rings where you pull yourself from a dead hang through an Iron Cross and finish in a support hold."
+  ],
+  [
+    "human-flag",
+    "The Human Flag is a static skill where you hold your entire body sideways and parallel to the ground using a vertical pole or stall bars. It builds strength in the lats, shoulders, and obliques."
+  ],
+  [
+    "manna",
+    "The Manna is an advanced straight arm core skill where you lift your hips up to shoulder height with your legs extended back over your torso. It requires an extreme amount of compression strength and shoulder extension."
+  ],
+  [
+    "i-sit",
+    "The I-sit is an advanced variation of the V-sit where you raise your legs until they point straight up toward the ceiling. It requires a high level of active compression and hamstring flexibility."
+  ],
+  [
+    "v-sit",
+    "The V-sit is a progression of the L-sit where you raise your straight legs above horizontal, forming a V shape with your torso and legs. It builds compression strength in the hip flexors and abs."
+  ],
+  [
     "oa-flag",
     "The One Arm Handstand Flag (OA Flag) tilts a one-arm handstand sideways until your torso and legs angle out horizontally, demanding elite shoulder, serratus, and oblique power."
   ],
