@@ -104,7 +104,17 @@ const ScapulaPullup = lazyNamed(() => import("./pages/tutorials/scapulapullup"),
 const NinetyDegHold = lazyNamed(() => import("./pages/tutorials/ninetydeghold"), "NinetyDegHold");
 const Squat = lazyNamed(() => import("./pages/tutorials/squat"), "Squat");
 const SplitSquat = lazyNamed(() => import("./pages/tutorials/splitsquat"), "SplitSquat");
+const AssistedPistolSquat = lazyNamed(() => import("./pages/tutorials/assistedpistolsquat"), "AssistedPistolSquat");
+const BulgarianSplitSquat = lazyNamed(() => import("./pages/tutorials/bulgariansplitsquat"), "BulgarianSplitSquat");
+const ReverseNordic = lazyNamed(() => import("./pages/tutorials/reversenordic"), "ReverseNordic");
+const NordicCurl = lazyNamed(() => import("./pages/tutorials/nordiccurl"), "NordicCurl");
+const SissySquat = lazyNamed(() => import("./pages/tutorials/sissysquat"), "SissySquat");
+const PistolSquat = lazyNamed(() => import("./pages/tutorials/pistolsquat"), "PistolSquat");
+const ShrimpSquat = lazyNamed(() => import("./pages/tutorials/shrimpsquat"), "ShrimpSquat");
+const DragonPistolSquat = lazyNamed(() => import("./pages/tutorials/dragonpistolsquat"), "DragonPistolSquat");
 const PullRmp = lazyNamed(() => import("./pages/guides/pullroadmap"), "PullRmp");
+const LegsRmp = lazyNamed(() => import("./pages/guides/legsroadmap"), "LegsRmp");
+const TrainingLegs = lazyNamed(() => import("./pages/guides/traininglegs"), "TrainingLegs");
 const BeginnerWorkout = lazyNamed(() => import("./pages/guides/beginnerworkout"), "BeginnerWorkout");
 const FrontLeverGuide = lazyNamed(() => import("./pages/guides/frontleverguide"), "FrontLeverGuide");
 const IntermediateWorkout = lazyNamed(() => import("./pages/guides/intermediateworkout"), "IntermediateWorkout");
@@ -216,6 +226,8 @@ function App() {
               element={guidePage(<HandstandGuide />)}
             />
             <Route path="/training/pullrmp" element={guidePage(<PullRmp />)} />
+            <Route path="/training/legsrmp" element={guidePage(<LegsRmp />)} />
+            <Route path="/training/traininglegs" element={guidePage(<TrainingLegs />)} />
             <Route path="/training/beginnerworkout" element={guidePage(<BeginnerWorkout />)} />
             <Route path="/training/intermediateworkout" element={guidePage(<IntermediateWorkout />)} />
             <Route path="/training/frontleverguide" element={guidePage(<FrontLeverGuide />)} />
@@ -318,6 +330,14 @@ function App() {
 
             <Route path="/tutorials/squat" element={<Squat />} />
             <Route path="/tutorials/splitsquat" element={<SplitSquat />} />
+            <Route path="/tutorials/assistedpistolsquat" element={<AssistedPistolSquat />} />
+            <Route path="/tutorials/bulgariansplitsquat" element={<BulgarianSplitSquat />} />
+            <Route path="/tutorials/reversenordic" element={<ReverseNordic />} />
+            <Route path="/tutorials/nordiccurl" element={<NordicCurl />} />
+            <Route path="/tutorials/sissysquat" element={<SissySquat />} />
+            <Route path="/tutorials/pistolsquat" element={<PistolSquat />} />
+            <Route path="/tutorials/shrimpsquat" element={<ShrimpSquat />} />
+            <Route path="/tutorials/dragonpistolsquat" element={<DragonPistolSquat />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

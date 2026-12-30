@@ -1,12 +1,4 @@
 export const incompleteList = [
-  "Assisted Pistol Squat",
-  "Bulgarian Split Squat",
-  "Reverse Nordic Curl",
-  "Nordic Curl",
-  "Sissy Squat",
-  "Pistol Squat",
-  "Shrimp Squat",
-  "Dragon Pistol Squat",
   "Bent Arm Press to HS",
   "Straight Arm Press to HS",
   "Deep HSPU",

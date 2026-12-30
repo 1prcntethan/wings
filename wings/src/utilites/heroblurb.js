@@ -263,6 +263,37 @@ export const heroBlurb = new Map([
   [
     "split-squat",
     "The Split Squat is a unilateral lower body exercise that builds strength in the quadriceps, hamstrings, and glutes. It builds off the requirements of the regular squat, making it a great exercise for improving balance and stability."
+  ],
+  [
+    "assisted-pistol-squat",
+    "The Assisted Pistol Squat is a beginner-friendly single-leg squat where you hold rings, a doorframe, or a pole for support, bridging two-leg squats to a full pistol squat."
+  ],
+  [
+    "bulgarian-split-squat",
+    "The Bulgarian Split Squat elevates your rear foot on a bench or box so your front leg carries almost all the load, building deep unilateral quad, glute, and balance strength."
+  ],
+  [
+    "reverse-nordic",
+    "The Reverse Nordic Curl is a kneeling bodyweight leg extension where you lean straight back and pull upright, building deep stretched-position quad strength and knee resilience."
+  ],
+  [
+    "nordic-curl",
+    "The Nordic Curl is a demanding kneeling hamstring exercise where you anchor your ankles and lower your straight body forward, building bulletproof posterior-chain strength."
+  ],
+  [
+    "sissy-squat",
+    "The Sissy Squat is a standing quad-isolation movement where you rise onto the balls of your feet, drive your knees forward, and lean back to load the quads at deep stretch."
+  ],
+  [
+    "pistol-squat",
+    "The Pistol Squat is the iconic calisthenics single-leg squat, lowering all the way down on one leg with the other extended straight ahead for strength, balance, and mobility."
+  ],
+  [
+    "shrimp-squat",
+    "The Shrimp Squat is an advanced single-leg squat where you hold your rear foot behind your body and lower your back knee to the floor, taxing quad strength and balance hard."
+  ],
+  [
+    "dragon-pistol-squat",
+    "The Dragon Pistol Squat is an elite single-leg squat where you thread your free leg behind your standing leg, demanding intense hip mobility, quad strength, and balance."
   ]
-  
 ]);

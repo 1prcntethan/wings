@@ -78,14 +78,14 @@ export const skillLinks = new Map([
   
     ["Bodyweight Squat", "/tutorials/squat"],
     ["Split Squat", "/tutorials/splitsquat"],
-    ["Assisted Pistol Squat", "assisted pistol squat"],
-    ["Bulgarian Split Squat", "bulgarian split squat"],
-    ["Reverse Nordic Curl", "reverse nordic curl"],
-    ["Nordic Curl", "nordic curl"],
-    ["Sissy Squat", "sissy squat"],
-    ["Pistol Squat", "pistol squat"],
-    ["Shrimp Squat", "shrimp squat"],
-    ["Dragon Pistol Squat", "dragon pistol squat"],
+    ["Assisted Pistol Squat", "/tutorials/assistedpistolsquat"],
+    ["Bulgarian Split Squat", "/tutorials/bulgariansplitsquat"],
+    ["Reverse Nordic Curl", "/tutorials/reversenordic"],
+    ["Nordic Curl", "/tutorials/nordiccurl"],
+    ["Sissy Squat", "/tutorials/sissysquat"],
+    ["Pistol Squat", "/tutorials/pistolsquat"],
+    ["Shrimp Squat", "/tutorials/shrimpsquat"],
+    ["Dragon Pistol Squat", "/tutorials/dragonpistolsquat"],
   
     //LEG SKILLS ^^^
 

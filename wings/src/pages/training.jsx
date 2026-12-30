@@ -30,7 +30,7 @@ const SECTIONS = [
     guides: [
       { title: "Push Roadmap", to: "/training/pushrmp" },
       { title: "Pull Roadmap", to: "/training/pullrmp" },
-      { title: "Legs Roadmap", to: "/tutorials/incomplete" },
+      { title: "Legs Roadmap", to: "/training/legsrmp" },
     ],
   },
   {
@@ -40,7 +40,7 @@ const SECTIONS = [
       { title: "Structuring a Calisthenics Workout (Beginner)", to: "/training/beginnerworkout" },
       { title: "Structuring a Calisthenics Workout (Intermediate)", to: "/training/intermediateworkout" },
       { title: "Strengthening your Core", to: "/tutorials/incomplete" },
-      { title: "Training Legs", to: "/tutorials/incomplete" },
+      { title: "Training Legs", to: "/training/traininglegs" },
     ],
   },
   {

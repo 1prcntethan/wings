@@ -362,5 +362,61 @@ export const creatorGuides = new Map([
       "https://www.youtube.com/embed/SGHnCftrZkA",
       "https://www.youtube.com/embed/zCsZwLeXrCg"
     ]
+  ],
+  [
+    "assisted-pistol-squat",
+    [
+      "https://www.youtube.com/embed/jUQzp0KWgQY",
+      "https://www.youtube.com/embed/ar-ccOf1Vd4"
+    ]
+  ],
+  [
+    "bulgarian-split-squat",
+    [
+      "https://www.youtube.com/embed/-4LVK1crLSw",
+      "https://www.youtube.com/embed/q4iZhYpVOOA"
+    ]
+  ],
+  [
+    "reverse-nordic",
+    [
+      "https://www.youtube.com/embed/JX4bA2rT10M",
+      "https://www.youtube.com/embed/PvJDjcfZe1c"
+    ]
+  ],
+  [
+    "nordic-curl",
+    [
+      "https://www.youtube.com/embed/vaWH_GJd1zo",
+      "https://www.youtube.com/embed/IKJTQR8Roio"
+    ]
+  ],
+  [
+    "sissy-squat",
+    [
+      "https://www.youtube.com/embed/sMOmCcjS-Js",
+      "https://www.youtube.com/embed/kgThM1kb9-Y"
+    ]
+  ],
+  [
+    "pistol-squat",
+    [
+      "https://www.youtube.com/embed/R1mxpLzYgxM",
+      "https://www.youtube.com/embed/d7SLe_ubwy4"
+    ]
+  ],
+  [
+    "shrimp-squat",
+    [
+      "https://www.youtube.com/embed/85YE86ipw_w",
+      "https://www.youtube.com/embed/_FBuC-VPbRY"
+    ]
+  ],
+  [
+    "dragon-pistol-squat",
+    [
+      "https://www.youtube.com/embed/hm6WrUKWouo",
+      "https://www.youtube.com/embed/sYYySik-cQk"
+    ]
   ]
 ]);
