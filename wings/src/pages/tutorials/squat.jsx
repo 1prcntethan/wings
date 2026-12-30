@@ -24,7 +24,7 @@ export function Squat() {
                 Skill Difficulty: F
               </Link>
               <br />
-              <p>Targeted Muscles: {skillMuscle.get("Squat")}</p>
+              <p>Targeted Muscles: {skillMuscle.get("Bodyweight Squat")}</p>
               <p>High Strain Areas: Knees</p>
             </div>
             <div className="overview-explanation">

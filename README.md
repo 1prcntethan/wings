@@ -30,21 +30,12 @@ Most fitness apps are built around gym equipment and generic programming. WINGS 
 
 ## Features
 
-- Skill-based personalized progression tracking (prerequisite chains, grouped by muscle and skill structure)
-- Installable PWA — mobile responsive, intuitive UI
-- Real-time sync via Firebase (progress persists across devices)
-- Daily streak system to encourage daily progress and user engagement
-- Competitive ranked system based on streak length and learned skill difficulty
-- Squads — an invite-only group of up to 10, with a shared week, a squad tier, and a link or code to join
-- Clean, minimal, aesthetic UI, designed for the user
-- Dashboard with your streak, rank progress, and the skills you're in the middle of
-- Workout log — filters, time ranges, stats, and copy, edit, share, or delete. The play button copies a log and starts it
-- Live sessions — a plan, sets with rest, a "last time" hint, drafts you can resume, a 4-hour auto-end, and a 240-minute cap if you type the duration yourself
-- Skill tree as a map or a list, plus tutorials with progressions and creator videos
-- Learn hub and training guides, including Gym vs Calisthenics, Full-body vs Split, Rest & Recovery, and General Nutrition
-- Unique usernames, account settings, and account deletion
-- Preset skill profile pictures, with initials until you pick one
-- Phone layout with bottom tabs, offline use, and an update toast when a new version is ready
+- Interactive prerequisite skill tree (`@xyflow/react`) grouped by muscle and skill structure
+- Installable offline-capable PWA — mobile responsive, minimal UI
+- Real-time sync via Firebase Auth & Firestore (progress persists across devices)
+- Daily streak system and competitive ranked system based on streak length and learned skill difficulty
+- Squads — train with up to 10 friends with invite links/codes, weekly & 14-day group stats, leaderboards, and privacy-first group ranks
+- Preset SVG calisthenics skill avatars synced across dashboard and squads
 
 ## Tech stack
 
@@ -55,6 +46,13 @@ Most fitness apps are built around gym equipment and generic programming. WINGS 
 | Hosting | Cloudflare Pages |
 | Add'l Libraries | React Select, React Flow |
 
+
+## Training and workout tracking
+
+- Browse training guides in the Learn hub, including Rest & Recovery, Bulking vs Cutting, and Setting Realistic Goals.
+- Follow your daily streak, rank, and skills in progress on the dashboard. Your rank reflects your streak and the difficulty of the skills you’ve learned.
+- Filter workout history by date, review stats, and copy, edit, share, or delete logs. Start a live session from a previous workout with the play button.
+- Plan live sessions, record sets, time rests, and see what you did last time. Resume saved drafts or let sessions end automatically after four hours. Manual durations are capped at 240 minutes.
 
 ## Traction & Audience
 

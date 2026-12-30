@@ -73,7 +73,7 @@ export const skillTime = new Map([
   ["Assisted OAP", "1-2 years"],
   ["OAC/OAP", "1-2 years"],
   ["Weighted Pull-ups", "1-2 years"],
-  ["Butterfly", "3-5 years"],
+  ["Iron Cross", "3-5 years"],
 
 
   //VERTICAL PULL SKILLS ^^

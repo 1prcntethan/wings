@@ -1,15 +1,1 @@
-export const incompleteList = [
-  "Bent Arm Press to HS",
-  "Straight Arm Press to HS",
-  "Deep HSPU",
-  "90 Degree PU",
-  "Assisted OAHS",
-  "OAHS",
-  "OA Flag",
-  "Butterfly",
-  "V-sit",
-  "I-sit",
-  "Manna",
-  "Human Flag",
-  "Victorian",
-];
+export const incompleteList = [];

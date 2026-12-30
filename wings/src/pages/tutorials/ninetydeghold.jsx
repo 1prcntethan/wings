@@ -100,12 +100,12 @@ export function NinetyDegHold() {
         link2="/tutorials/pseudopu"
         link3="/tutorials/ninetydeghold"
         link4="#"
-        link5=""
+        link5="/tutorials/ninetydegpu"
         svg1="push-up"
         svg2="pseudo-pu"
         svg3="ninety-deg-hold"
         svg4="NA"
-        svg5=""
+        svg5="ninety-deg-pu"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

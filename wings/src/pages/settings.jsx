@@ -1,5 +1,6 @@
+import { inviteAfterUsername } from "../utilites/squadnavigation.js";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { useAuth } from "../config/auth-context.jsx";
@@ -10,7 +11,7 @@ import {
   doReauthenticateWithGoogle,
   doSignOut,
 } from "../config/auth.js";
-import { deleteAccountData, deleteUserDocument, getUserDoc, updateAvatar, updateUsername } from "../config/firestore.js";
+import { deletionPending, deleteAccountData, deleteUserDocument, getUserDoc, updateAvatar, updateUsername } from "../config/firestore.js";
 import { reportError } from "../config/sentry.js";
 import {
   accountErrorMessage,
@@ -33,6 +34,7 @@ function signInMethod(user) {
 export function Settings() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const method = signInMethod(currentUser);
 
   const [profileStatus, setProfileStatus] = useState("loading");
@@ -84,9 +86,14 @@ export function Settings() {
     setAvatarError("");
     setAvatarMessage("");
 
-    getUserDoc(currentUser.uid)
-      .then((data) => {
+    Promise.all([getUserDoc(currentUser.uid), deletionPending(currentUser.uid)])
+      .then(([data, pending]) => {
         if (cancelled) return;
+        if (pending || data?.deleting) {
+          setProfileStatus("deleting");
+          setDeleteOpen(true);
+          return;
+        }
         if (!data) {
           setProfileStatus("error");
           return;
@@ -163,6 +170,11 @@ export function Settings() {
     try {
       await updateUsername(currentUser.uid, next);
       setSavedName(next);
+      const invite = inviteAfterUsername(location.state, currentUser.uid, next);
+      if (invite) {
+        navigate(invite, { replace: true });
+        return;
+      }
       setSaveMessage(
         unchanged ? "Saved." : next ? "Username saved." : "Username cleared.",
       );
@@ -217,11 +229,16 @@ export function Settings() {
         setDeletePassword("");
       }
       await deleteUserDocument(currentUser.uid);
-      await doDeleteAuthUser();
+      await doDeleteAuthUser(currentUser.uid);
       navigate("/", { replace: true });
     } catch (error) {
       if (!String(error?.code || "").startsWith("auth/")) {
         reportError(error, { where: "delete-account" });
+      }
+      if (error?.code === "auth/requires-recent-login") {
+        setDataDeleted(false);
+        setDeletePassword("");
+        setProfileStatus("deleting");
       }
       setDeleteError(accountErrorMessage(error));
       setDeleting(false);
@@ -412,6 +429,11 @@ export function Settings() {
 
         <section className="settings-card settings-card--danger">
           <h2>delete account</h2>
+          {profileStatus === "deleting" && !dataDeleted && (
+            <p className="settings-message">
+              Account deletion was interrupted. Confirm again to finish removing your account.
+            </p>
+          )}
           {!deleteOpen ? (
             <>
               <p className="settings-delete-copy">

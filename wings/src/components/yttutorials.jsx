@@ -13,7 +13,7 @@ function embedUrl(url) {
   return `${trimmed.slice(0, amp)}?${trimmed.slice(amp + 1)}`;
 }
 
-export default function YTTutorial({ identifier }) {
+export default function YTTutorial({ identifier, note }) {
   const tutorialURLs = (creatorGuides.get(identifier) || [])
     .map(embedUrl)
     .filter(Boolean);
@@ -23,6 +23,7 @@ export default function YTTutorial({ identifier }) {
   return (
     <div className="yt-tutorial">
       <div className="skill-section-title">creator tutorials</div>
+      {note && <p className="yt-tutorial-note">{note}</p>}
       <div className="yt-tutorial-content">
         {tutorialURLs.map((url) => (
           <div className="yt-tutorial-item" key={url}>

@@ -73,7 +73,7 @@ export const skillTitle = new Map([
   ["Assisted OAP", "assisted oap"],
   ["OAC/OAP", "oac/oap"],
   ["Weighted Pull-ups", "weighted pull-ups"],
-  ["Butterfly", "butterfly"],
+  ["Iron Cross", "iron cross"],
 
 
   //VERTICAL PULL SKILLS ^^

@@ -8,8 +8,8 @@ export function peekMonthLogs(key) {
   return cache.get(key) || null;
 }
 
-export function storeMonthLogs(key, logs) {
-  cache.set(key, { logs, at: Date.now() });
+export function storeMonthLogs(key, page) {
+  cache.set(key, { page, at: Date.now() });
 }
 
 export function invalidateMonthLogs(uid) {

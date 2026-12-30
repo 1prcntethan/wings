@@ -2,6 +2,58 @@ import "../components/heroblurb.css";
 
 export const heroBlurb = new Map([
   [
+    "victorian",
+    "The Victorian is an advanced straight arm static skill performed on gymnastics rings where you hold your body face up and parallel to the ground at the same height as the rings."
+  ],
+  [
+    "iron-cross",
+    "The Iron Cross is a static hold performed on gymnastics rings where you hold your body upright with both arms extended straight out to your sides at shoulder height."
+  ],
+  [
+    "human-flag",
+    "The Human Flag is a static skill where you hold your entire body sideways and parallel to the ground using a vertical pole or stall bars. It builds strength in the lats, shoulders, and obliques."
+  ],
+  [
+    "manna",
+    "The Manna is an advanced straight arm core skill where you lift your hips up to shoulder height with your legs extended back over your torso. It requires an extreme amount of compression strength and shoulder extension."
+  ],
+  [
+    "i-sit",
+    "The I-sit is an advanced variation of the V-sit where you raise your legs until they point straight up toward the ceiling. It requires a high level of active compression and hamstring flexibility."
+  ],
+  [
+    "v-sit",
+    "The V-sit is a progression of the L-sit where you raise your straight legs above horizontal, forming a V shape with your torso and legs. It builds compression strength in the hip flexors and abs."
+  ],
+  [
+    "oa-flag",
+    "The One Arm Handstand Flag (OA Flag) tilts a one-arm handstand sideways until your torso and legs angle out horizontally, demanding elite shoulder, serratus, and oblique power."
+  ],
+  [
+    "oahs",
+    "The One Arm Handstand (OAHS) balances your entire bodyweight upside down on a single hand, demanding elite shoulder elevation, wrist control, and years of patient precision."
+  ],
+  [
+    "assisted-oahs",
+    "The Assisted OAHS trains one-arm handstand alignment and shoulder loading while keeping fingertips, a block, or a wall for light support, bridging two-arm handstands to full OAHS."
+  ],
+  [
+    "ninety-deg-pu",
+    "The 90 Degree Push-up merges a freestanding handstand, a deep HSPU, and a bent-arm planche into one explosive, elite pushing skill that demands massive shoulder and core power."
+  ],
+  [
+    "deep-hspu",
+    "The Deep HSPU elevates your hands on parallettes or blocks so your head drops below hand level, turning the freestanding handstand push-up into a full-range vertical press."
+  ],
+  [
+    "straight-arm-press",
+    "The Straight Arm Press to Handstand lifts your hips into a handstand with completely locked elbows, combining deep pike or straddle flexibility with straight-arm shoulder power."
+  ],
+  [
+    "bent-arm-press",
+    "The Bent Arm Press to Handstand lifts you into a handstand without kicking up by leaning forward on bent arms, bridging pike push-ups to a full straight-arm press and HSPU."
+  ],
+  [
     "assisted-pushup",
     "The Assisted Push-Up is a regression of the Push-up, building strength in the chest, triceps, and core. It can be done as a knee push-up or an incline push-up."
   ],

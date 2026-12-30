@@ -108,7 +108,7 @@ export function AssistPu() {
         name5="Full Planche"
         link1="#"
         link2="#"
-        link3="#"
+        link3="/tutorials/assistedpu"
         link4="/tutorials/pushup"
         link5="/tutorials/fullpl"
         svg1="NA"

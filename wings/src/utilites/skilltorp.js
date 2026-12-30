@@ -72,7 +72,7 @@ export const skillRP = new Map([
   ["assisted-oap", 20],
   ["oac-oap", 20],
   ["weighted-pull-ups", 12],
-  ["butterfly", 66],
+  ["iron-cross", 66],
 
 
   //VERTICAL PULL SKILLS ^^

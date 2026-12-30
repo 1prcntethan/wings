@@ -246,7 +246,7 @@ export const skillMuscleRoles = new Map([
   ],
   ["OAC/OAP", roles(["biceps", "lats", "forearms"], ["rear delt"], ["obliques", "abs"])],
   ["Weighted Pull-ups", pullUp],
-  ["Butterfly", roles(["lats", "biceps"], ["chest", "abs"], ["forearms"])],
+  ["Iron Cross", roles(["lats", "chest"], ["biceps", "forearms"], ["abs"])],
 
   [
     "Bodyweight Squat",

@@ -95,7 +95,7 @@ const options = [
   { value: "Assisted OAP", label: "Assisted OAP" },
   { value: "OAC/OAP", label: "OAC/OAP" },
   { value: "Weighted Pull-ups", label: "Weighted Pull-ups" },
-  { value: "Butterfly", label: "Butterfly" },
+  { value: "Iron Cross", label: "Iron Cross" },
 
   //VERTICAL PULL SKILLS ^^
 

@@ -27,16 +27,16 @@ export const skillLinks = new Map([
     ["Assisted Handstand", "/tutorials/assistedhs"],
     ["Handstand", "/tutorials/handstand"],
     ["Elevated Pike PU", "/tutorials/elevatedpikepu"],
-    ["Bent Arm Press to HS", "bent arm press to hs"],
-    ["Straight Arm Press to HS", "straight arm press to hs"],
+    ["Bent Arm Press to HS", "/tutorials/bentarmpress"],
+    ["Straight Arm Press to HS", "/tutorials/straightarmpress"],
     ["Bent Arm Stand", "/tutorials/bas"],
     ["Assisted HSPU", "/tutorials/assistedhspu"],
     ["HSPU", "/tutorials/hspu"],
-    ["Deep HSPU", "deep hspu"],
-    ["90 Degree PU", "90 degree pu"],
-    ["Assisted OAHS", "assisted oahs"],
-    ["OAHS", "oahs"],
-    ["OA Flag", "oa flag"],
+    ["Deep HSPU", "/tutorials/deephspu"],
+    ["90 Degree PU", "/tutorials/ninetydegpu"],
+    ["Assisted OAHS", "/tutorials/assistedoahs"],
+    ["OAHS", "/tutorials/oahs"],
+    ["OA Flag", "/tutorials/oaflag"],
   
     // VERTICAL PUSH SKILLS ^^^
   
@@ -72,7 +72,7 @@ export const skillLinks = new Map([
     ["Assisted OAP", "/tutorials/assistedoap"],
     ["OAC/OAP", "/tutorials/oacoap"],
     ["Weighted Pull-ups", "/tutorials/weightedpullups"],
-    ["Butterfly", "butterfly"],
+    ["Iron Cross", "/tutorials/ironcross"],
   
     //VERTICAL PULL SKILLS ^^
   
@@ -94,11 +94,11 @@ export const skillLinks = new Map([
     ["L-sit Compression", "/tutorials/lsitcompression"],
     ["L-sit", "/tutorials/lsit"],
     ["Dragon Flag", "/tutorials/dragonflag"],
-    ["V-sit", "v-sit"],
-    ["I-sit", "i-sit"],
-    ["Manna", "manna"],
-    ["Human Flag", "human flag"],
-    ["Victorian", "victorian"]
+    ["V-sit", "/tutorials/vsit"],
+    ["I-sit", "/tutorials/isit"],
+    ["Manna", "/tutorials/manna"],
+    ["Human Flag", "/tutorials/humanflag"],
+    ["Victorian", "/tutorials/victorian"]
 
   ]);
   

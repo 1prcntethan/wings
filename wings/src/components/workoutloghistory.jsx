@@ -206,6 +206,8 @@ export default function WorkoutHistory({
   monthTitle,
   currentLogs,
   currentStatus,
+  moreStatus,
+  onMoreMonth,
   currentError,
   onRetryCurrent,
   placeholders,
@@ -334,6 +336,14 @@ export default function WorkoutHistory({
       )}
       {currentStatus === "ready" && currentLogs.length > 0 && (
         <LogList logs={currentLogs} filter={filter} query={query} {...cardProps} />
+      )}
+      {currentStatus === "ready" && onMoreMonth && (
+        <>
+          {moreStatus === "error" && <p className="wh-error" role="alert">Couldn't load more workouts.</p>}
+          <button type="button" className="wh-fold" disabled={moreStatus === "loading"} onClick={onMoreMonth}>
+            {moreStatus === "loading" ? "Loading..." : moreStatus === "error" ? "Retry" : "Load more this month"}
+          </button>
+        </>
       )}
       {deleteError && <p className="wh-error">{deleteError}</p>}
       {placeholders.map((entry) => {

@@ -220,7 +220,8 @@ export function personalRank(skills, streak, todayKey) {
 export function skillCounts(skills) {
   let mastered = 0;
   let unlocked = 0;
-  for (const progress of Object.values(skills || {})) {
+  for (const [id, progress] of Object.entries(skills || {})) {
+    if (id === "butterfly") continue;
     if (typeof progress !== "number") continue;
     if (progress >= 1) unlocked += 1;
     if (progress === 3) mastered += 1;
