@@ -100,12 +100,12 @@ export function WaistPullup() {
         link2="/tutorials/chestpullup"
         link3="/tutorials/waistpullup"
         link4="/tutorials/muscleup"
-        link5="#"
+        link5="/tutorials/oacoap"
         svg1="pull-up"
         svg2="chest-pull-up"
         svg3="waist-pull-up"
         svg4="muscle-up"
-        svg5=""
+        svg5="oac-oap"
       />
       <TutorialReturn />
       {svgDivider.get("2")}
