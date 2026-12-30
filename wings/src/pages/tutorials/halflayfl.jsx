@@ -95,12 +95,12 @@ export function HalflayFL() {
         link2="/tutorials/straddlefl"
         link3="/tutorials/halflayfl"
         link4="/tutorials/fullfl"
-        link5="#"
+        link5="/tutorials/fullflrow"
         svg1="inverted-row"
         svg2="straddle-fl"
         svg3="half-lay-fl"
         svg4="full-fl"
-        svg5=""
+        svg5="full-fl-row"
       />
       <TutorialReturn />
       {svgDivider.get("2")}
