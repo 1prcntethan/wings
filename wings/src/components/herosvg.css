@@ -1,23 +1,22 @@
-
-.hero-svg-container { /*container for hero svg*/
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 50vh;
-    justify-content: center;
-    margin-top: 40px;
+.skill-hero .hero-svg-container {
+    display: grid;
+    place-items: center;
+    margin-block: clamp(24px, 4vh, 42px);
+    height: clamp(220px, 40svh, 380px);
+    width: min(100%, 510px);
+    align-self: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.hero-svg { /*actual svg in hero styling */
-    display: flex;
-    flex-direction: row;
-    width: 40%;
-    align-self: center;
+.skill-hero .hero-svg-container > :is(svg, img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 
-    @media (max-width: 768px) {
-        width: 70%;
-        justify-content: center;
-        align-items: center;
-        
+@media (max-width: 768px) {
+    .skill-hero .hero-svg-container {
+        width: min(92%, 370px);
+        height: clamp(170px, 32svh, 280px);
     }
 }
