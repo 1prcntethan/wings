@@ -7,9 +7,9 @@ export const creatorGuides = new Map([
     ]
   ],
   [
-    "butterfly",
+    "iron-cross",
     [
-      "https://www.youtube.com/embed/njX4cS7cRKY",
+      "https://www.youtube.com/embed/UYXTs9kj6o4",
       "https://www.youtube.com/embed/kmUjG-jX3M8"
     ]
   ],

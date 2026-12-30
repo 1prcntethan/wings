@@ -1,3 +1,4 @@
+import { workoutPage } from "./workoutpages.js";
 import { markAccountDeleting } from "./deletion.js";
 import { latestWorkoutQuery, persistSession, workoutRecord } from "./workoutwrites.js";
 import { clearDraft, fitnessDayAt, readDraft } from "../utilites/sessiondraft.js";
@@ -15,7 +16,6 @@ import {
   where,
   orderBy,
   limit,
-  startAfter,
   getDocs,
   getAggregateFromServer,
   getCountFromServer,
@@ -94,30 +94,21 @@ export async function getWorkoutLogs(uid, limitCount = 20) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-export const MONTH_LOG_LIMIT = 120;
 const MONTH_CACHE_MS = 5 * 60 * 1000;
 const monthInflight = new Map();
 
-export async function getWorkoutLogsByDate(uid, startDate, endDate, limitCount = MONTH_LOG_LIMIT) {
+export async function getWorkoutLogsByDate(uid, startDate, endDate, cursor = null) {
+  const logsRef = collection(db, "users", uid, "workoutLogs");
+  if (cursor) return workoutPage(logsRef, startDate, endDate, cursor);
   const key = monthCacheKey(uid, startDate, endDate);
   const hit = peekMonthLogs(key);
-  if (hit && Date.now() - hit.at < MONTH_CACHE_MS) return hit.logs;
+  if (hit && Date.now() - hit.at < MONTH_CACHE_MS) return hit.page;
   if (monthInflight.has(key)) return monthInflight.get(key);
 
-  const pending = (async () => {
-    const logsRef = collection(db, "users", uid, "workoutLogs");
-    const q = query(
-      logsRef,
-      where("date", ">=", startDate),
-      where("date", "<=", endDate),
-      orderBy("date", "desc"),
-      limit(limitCount),
-    );
-    const snap = await getDocs(q);
-    const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    storeMonthLogs(key, logs);
-    return logs;
-  })();
+  const pending = workoutPage(logsRef, startDate, endDate).then((page) => {
+    storeMonthLogs(key, page);
+    return page;
+  });
   monthInflight.set(key, pending);
   try {
     return await pending;
@@ -126,22 +117,8 @@ export async function getWorkoutLogsByDate(uid, startDate, endDate, limitCount =
   }
 }
 
-const HISTORY_PAGE_SIZE = 20;
-
-export async function getOlderWorkoutPage(uid, beforeDate, cursor = null) {
-  const logsRef = collection(db, "users", uid, "workoutLogs");
-  const constraints = [
-    where("date", "<", beforeDate),
-    orderBy("date", "desc"),
-    orderBy("loggedAt", "desc"),
-  ];
-  if (cursor) constraints.push(startAfter(cursor));
-  const snap = await getDocs(query(logsRef, ...constraints, limit(HISTORY_PAGE_SIZE + 1)));
-  const page = snap.docs.slice(0, HISTORY_PAGE_SIZE);
-  return {
-    logs: page.map((row) => ({ id: row.id, ...row.data() })),
-    nextCursor: snap.size > HISTORY_PAGE_SIZE ? page.at(-1) : null,
-  };
+export function getOlderWorkoutPage(uid, beforeDate, cursor = null) {
+  return workoutPage(collection(db, "users", uid, "workoutLogs"), null, beforeDate, cursor);
 }
 
 export async function getLatestWorkoutLog(uid) {

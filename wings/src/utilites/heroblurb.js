@@ -6,8 +6,8 @@ export const heroBlurb = new Map([
     "The Victorian is an advanced straight arm static skill performed on gymnastics rings where you hold your body face up and parallel to the ground at the same height as the rings."
   ],
   [
-    "butterfly",
-    "The Butterfly is an advanced straight arm pulling exercise performed on gymnastics rings where you pull yourself from a dead hang through an Iron Cross and finish in a support hold."
+    "iron-cross",
+    "The Iron Cross is a static hold performed on gymnastics rings where you hold your body upright with both arms extended straight out to your sides at shoulder height."
   ],
   [
     "human-flag",

@@ -1,3 +1,4 @@
+import { skillCounts } from "./squadstats.js";
 import { inviteAfterUsername, squadMessage } from "./squadnavigation.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -311,4 +312,8 @@ test("squad actions only expose known messages", () => {
   assert.equal(squadMessage(new Error("internal details"), copy), copy.save);
   assert.match(squadMessage({ code: "permission-denied", message: "internal" }, copy), /Refresh/);
   assert.match(squadMessage({ code: "unavailable" }, copy), /connection/);
+});
+
+test("retired Butterfly progress does not inflate Iron Cross totals", () => {
+  assert.deepEqual(skillCounts({ butterfly: 3, "iron-cross": 1 }), { mastered: 0, unlocked: 1 });
 });

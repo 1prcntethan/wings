@@ -73,7 +73,7 @@ export const skillMetric = new Map([
   ["Assisted OAP", "Dynamic"],
   ["OAC/OAP", "Dynamic"],
   ["Weighted Pull-ups", "Dynamic"],
-  ["Butterfly", "Dynamic"],
+  ["Iron Cross", "Isometric"],
 
 
   //VERTICAL PULL SKILLS ^^

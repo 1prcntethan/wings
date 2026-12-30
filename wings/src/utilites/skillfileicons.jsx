@@ -5,7 +5,7 @@ export const fileSkillIcons = [
   "assisted-oahs",
   "assisted-pistol-squat",
   "i-sit",
-  "butterfly",
+  "iron-cross",
   "human-flag",
   "manna",
   "victorian",

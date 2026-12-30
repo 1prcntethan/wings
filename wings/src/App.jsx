@@ -126,7 +126,7 @@ const VSit = lazyNamed(() => import("./pages/tutorials/vsit"), "VSit");
 const ISit = lazyNamed(() => import("./pages/tutorials/isit"), "ISit");
 const Manna = lazyNamed(() => import("./pages/tutorials/manna"), "Manna");
 const HumanFlag = lazyNamed(() => import("./pages/tutorials/humanflag"), "HumanFlag");
-const Butterfly = lazyNamed(() => import("./pages/tutorials/butterfly"), "Butterfly");
+const IronCross = lazyNamed(() => import("./pages/tutorials/ironcross"), "IronCross");
 const Victorian = lazyNamed(() => import("./pages/tutorials/victorian"), "Victorian");
 const BulkingVsCutting = lazyNamed(() => import("./pages/guides/bulkingvscutting"), "BulkingVsCutting");
 const SettingRealisticGoals = lazyNamed(() => import("./pages/guides/settingrealisticgoals"), "SettingRealisticGoals");
@@ -255,7 +255,8 @@ function App() {
             <Route path="/tutorials/isit" element={<ISit />} />
             <Route path="/tutorials/manna" element={<Manna />} />
             <Route path="/tutorials/humanflag" element={<HumanFlag />} />
-            <Route path="/tutorials/butterfly" element={<Butterfly />} />
+            <Route path="/tutorials/butterfly" element={<Navigate to="/tutorials/ironcross" replace />} />
+            <Route path="/tutorials/ironcross" element={<IronCross />} />
             <Route path="/tutorials/victorian" element={<Victorian />} />
             <Route path="/training/bulkingvscutting" element={guidePage(<BulkingVsCutting />)} />
             <Route path="/training/settingrealisticgoals" element={guidePage(<SettingRealisticGoals />)} />

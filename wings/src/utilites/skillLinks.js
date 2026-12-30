@@ -72,7 +72,7 @@ export const skillLinks = new Map([
     ["Assisted OAP", "/tutorials/assistedoap"],
     ["OAC/OAP", "/tutorials/oacoap"],
     ["Weighted Pull-ups", "/tutorials/weightedpullups"],
-    ["Butterfly", "/tutorials/butterfly"],
+    ["Iron Cross", "/tutorials/ironcross"],
   
     //VERTICAL PULL SKILLS ^^
   

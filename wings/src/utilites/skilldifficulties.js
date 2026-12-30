@@ -72,7 +72,7 @@ export const skillDiff = new Map([
   ["Assisted OAP", "A"],
   ["OAC/OAP", "A"],
   ["Weighted Pull-ups", "Scalable"],
-  ["Butterfly", "SS"],
+  ["Iron Cross", "SS"],
 
 
   //VERTICAL PULL SKILLS ^^

@@ -1,3 +1,4 @@
+import { workoutPage } from "./workoutpages.js";
 import { latestWorkoutQuery, persistSession, workoutRecord } from "./workoutwrites.js";
 import { clearStalePointer, markAccountDeleting } from "./deletion.js";
 import assert from "node:assert/strict";
@@ -10,6 +11,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   addDoc,
+  writeBatch,
   collection,
   deleteDoc,
   deleteField,
@@ -122,6 +124,17 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     await assertSucceeds(skillWrite(db, uid, "dip", 3));
     const updated = await getDoc(userDoc(db, uid));
     assert.equal(updated.data().skills.dip, 3);
+  });
+
+  test("Iron Cross progress is independent of legacy Butterfly progress", async () => {
+    const uid = "rings-progress";
+    const db = await createUser(uid);
+    await assertSucceeds(skillWrite(db, uid, "butterfly", 3));
+    assert.equal((await getDoc(userDoc(db, uid))).data().skills["iron-cross"], undefined);
+    await assertSucceeds(skillWrite(db, uid, "iron-cross", 1));
+    const { skills } = (await getDoc(userDoc(db, uid))).data();
+    assert.equal(skills.butterfly, 3);
+    assert.equal(skills["iron-cross"], 1);
   });
 
   test("every catalog skill can be added and then updated on one account", async () => {
@@ -962,4 +975,32 @@ describe("release recovery", { concurrency: 1 }, () => {
     assert.equal(await clearStalePointer(db, uid, "previous"), true);
     assert.equal((await getDoc(pointer)).exists(), false);
   });
+});
+
+test("month pages reach 121 same-day workouts once and keep older logs separate", async () => {
+  const uid = "month-pages";
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const batch = writeBatch(db);
+    for (let i = 0; i < 122; i++) {
+      batch.set(doc(db, "users", uid, "workoutLogs", String(i)), {
+        date: i === 121 ? "2026-01-31" : "2026-02-01", loggedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  });
+  const ref = collection(dbFor(uid), "users", uid, "workoutLogs");
+  const ids = new Set();
+  let cursor = null;
+  for (const size of [20, 20, 20, 20, 20, 20, 1]) {
+    const page = await workoutPage(ref, "2026-02-01", "2026-02-28", cursor);
+    assert.equal(page.logs.length, size);
+    for (const row of page.logs) ids.add(row.id);
+    cursor = page.nextCursor;
+  }
+  assert.equal(cursor, null);
+  assert.equal(ids.size, 121);
+  assert.ok(!ids.has("121"));
+  const archive = await workoutPage(ref, null, "2026-02-01");
+  assert.deepEqual(archive.logs.map(row => row.id), ["121"]);
 });

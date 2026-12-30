@@ -438,6 +438,8 @@ export function WorkoutLog() {
   const [statsStatus, setStatsStatus] = useState("loading");
   const [statsError, setStatsError] = useState(null);
   const [statsRetry, setStatsRetry] = useState(0);
+  const [monthCursor, setMonthCursor] = useState(null);
+  const [moreStatus, setMoreStatus] = useState("idle");
   const [currentLogs, setCurrentLogs] = useState([]);
   const [currentStatus, setCurrentStatus] = useState("loading");
   const [currentError, setCurrentError] = useState(null);
@@ -547,8 +549,9 @@ export function WorkoutLog() {
       const today = getFitnessDateObject();
       const bounds = monthBounds(today.getFullYear(), today.getMonth());
       try {
-        const rows = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end);
+        const { logs: rows, nextCursor } = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end);
         if (!cancelled) {
+          setMonthCursor(nextCursor);
           const rowsFromServer = rows.filter((row) => !changedLogs.current.has(row.id));
           setCurrentLogs((logs) => [
             ...logs.filter((log) => log.pending || changedLogs.current.has(log.id)),
@@ -611,6 +614,25 @@ export function WorkoutLog() {
       cancelled = true;
     };
   }, [currentUser, monthStart, historyRequested, archiveRequest]);
+
+  async function loadMoreMonth() {
+    if (!currentUser || !monthCursor || moreStatus === "loading") return;
+    setMoreStatus("loading");
+    try {
+      const bounds = monthBounds(today.getFullYear(), today.getMonth());
+      const page = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end, monthCursor);
+      const rows = page.logs.filter((row) => !changedLogs.current.has(row.id)).map(normalizeWorkoutLog);
+      setCurrentLogs((logs) => {
+        const ids = new Set(logs.map((log) => log.id));
+        return [...logs, ...rows.filter((row) => !ids.has(row.id))];
+      });
+      setMonthCursor(page.nextCursor);
+      setMoreStatus("idle");
+    } catch (error) {
+      reportError(error, { where: "loadMoreMonth" });
+      setMoreStatus("error");
+    }
+  }
 
   function loadMoreHistory() {
     if (archiveStatus === "loading") return;
@@ -872,6 +894,8 @@ export function WorkoutLog() {
           monthTitle={monthLabel(today)}
           currentLogs={[...currentLogs].sort(byNewestDate)}
           currentStatus={currentStatus}
+          moreStatus={moreStatus}
+          onMoreMonth={monthCursor ? loadMoreMonth : null}
           currentError={currentError}
           onRetryCurrent={() => setCurrentRetry((count) => count + 1)}
           placeholders={placeholders}

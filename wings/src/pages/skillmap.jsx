@@ -497,6 +497,42 @@ const initialNodes = [
     type: "skillNode",
   },
   {
+    id: "80",
+    position: { x: 0, y: 1000 },
+    data: { svg: "v-sit", link: "V-sit" },
+    type: "skillNode",
+  },
+  {
+    id: "81",
+    position: { x: -433, y: 1250 },
+    data: { svg: "i-sit", link: "I-sit" },
+    type: "skillNode",
+  },
+  {
+    id: "82",
+    position: { x: -866, y: 1500 },
+    data: { svg: "manna", link: "Manna" },
+    type: "skillNode",
+  },
+  {
+    id: "83",
+    position: { x: 1733, y: -750 },
+    data: { svg: "human-flag", link: "Human Flag" },
+    type: "skillNode",
+  },
+  {
+    id: "84",
+    position: { x: 2600, y: -500 },
+    data: { svg: "iron-cross", link: "Iron Cross" },
+    type: "skillNode",
+  },
+  {
+    id: "85",
+    position: { x: 2600, y: -3500 },
+    data: { svg: "victorian", link: "Victorian" },
+    type: "skillNode",
+  },
+  {
     id: "text-1",
     position: { x: -200, y: -2900 },
     data: { text: "vertical push" },
@@ -613,6 +649,48 @@ const initialNodes = [
 ];
 
 const initialEdges = [
+  {
+    id: "38-80",
+    source: "38",
+    target: "80",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
+  {
+    id: "80-81",
+    source: "80",
+    target: "81",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
+  {
+    id: "81-82",
+    source: "81",
+    target: "82",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
+  {
+    id: "41-83",
+    source: "41",
+    target: "83",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
+  {
+    id: "60-84",
+    source: "60",
+    target: "84",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
+  {
+    id: "55-85",
+    source: "55",
+    target: "85",
+    type: "skillEdge",
+    style: { stroke: "#ffffff", strokeWidth: 2, zIndex: 1 },
+  },
   {
     id: "1-2",
     source: "1",
