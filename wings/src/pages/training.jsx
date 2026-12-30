@@ -39,7 +39,7 @@ const SECTIONS = [
     guides: [
       { title: "Structuring a Calisthenics Workout (Beginner)", to: "/training/beginnerworkout" },
       { title: "Structuring a Calisthenics Workout (Intermediate)", to: "/training/intermediateworkout" },
-      { title: "Strengthening your Core", to: "/tutorials/incomplete" },
+      { title: "Strengthening your Core", to: "/training/corestrengthening" },
       { title: "Training Legs", to: "/training/traininglegs" },
     ],
   },

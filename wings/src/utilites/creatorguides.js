@@ -1,5 +1,54 @@
 export const creatorGuides = new Map([
   [
+    "oa-flag",
+    [
+      "https://www.youtube.com/embed/hMRjwxPBqfE",
+      "https://www.youtube.com/embed/-GB0ZnH7LEs"
+    ]
+  ],
+  [
+    "oahs",
+    [
+      "https://www.youtube.com/embed/aeGB3tzLc_U",
+      "https://www.youtube.com/embed/_uq3l8RmBb4"
+    ]
+  ],
+  [
+    "assisted-oahs",
+    [
+      "https://www.youtube.com/embed/qSFD4_wzCRE",
+      "https://www.youtube.com/embed/j-7A7O-XkLE"
+    ]
+  ],
+  [
+    "ninety-deg-pu",
+    [
+      "https://www.youtube.com/embed/OvRvSQ8KQZE",
+      "https://www.youtube.com/embed/J6nkLqci_gM"
+    ]
+  ],
+  [
+    "deep-hspu",
+    [
+      "https://www.youtube.com/embed/GmKNqH83Was",
+      "https://www.youtube.com/embed/XpO8O5uwpxY"
+    ]
+  ],
+  [
+    "straight-arm-press",
+    [
+      "https://www.youtube.com/embed/Hcg0yP2_hPs",
+      "https://www.youtube.com/embed/NJgyENNH_JQ"
+    ]
+  ],
+  [
+    "bent-arm-press",
+    [
+      "https://www.youtube.com/embed/CDBqSnUOKWw",
+      "https://www.youtube.com/embed/NHOAL2U80HY"
+    ]
+  ],
+  [
     "assisted-pushup",
     [
       "https://www.youtube.com/embed/CCZGD55NxGo",

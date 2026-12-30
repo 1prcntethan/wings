@@ -114,6 +114,14 @@ const ShrimpSquat = lazyNamed(() => import("./pages/tutorials/shrimpsquat"), "Sh
 const DragonPistolSquat = lazyNamed(() => import("./pages/tutorials/dragonpistolsquat"), "DragonPistolSquat");
 const PullRmp = lazyNamed(() => import("./pages/guides/pullroadmap"), "PullRmp");
 const LegsRmp = lazyNamed(() => import("./pages/guides/legsroadmap"), "LegsRmp");
+const BentArmPress = lazyNamed(() => import("./pages/tutorials/bentarmpress"), "BentArmPress");
+const StraightArmPress = lazyNamed(() => import("./pages/tutorials/straightarmpress"), "StraightArmPress");
+const DeepHSPU = lazyNamed(() => import("./pages/tutorials/deephspu"), "DeepHSPU");
+const NinetyDegPU = lazyNamed(() => import("./pages/tutorials/ninetydegpu"), "NinetyDegPU");
+const AssistedOAHS = lazyNamed(() => import("./pages/tutorials/assistedoahs"), "AssistedOAHS");
+const OAHS = lazyNamed(() => import("./pages/tutorials/oahs"), "OAHS");
+const OAFlag = lazyNamed(() => import("./pages/tutorials/oaflag"), "OAFlag");
+const CoreStrengthening = lazyNamed(() => import("./pages/guides/corestrengthening"), "CoreStrengthening");
 const TrainingLegs = lazyNamed(() => import("./pages/guides/traininglegs"), "TrainingLegs");
 const BeginnerWorkout = lazyNamed(() => import("./pages/guides/beginnerworkout"), "BeginnerWorkout");
 const FrontLeverGuide = lazyNamed(() => import("./pages/guides/frontleverguide"), "FrontLeverGuide");
@@ -227,6 +235,14 @@ function App() {
             />
             <Route path="/training/pullrmp" element={guidePage(<PullRmp />)} />
             <Route path="/training/legsrmp" element={guidePage(<LegsRmp />)} />
+            <Route path="/tutorials/bentarmpress" element={<BentArmPress />} />
+            <Route path="/tutorials/straightarmpress" element={<StraightArmPress />} />
+            <Route path="/tutorials/deephspu" element={<DeepHSPU />} />
+            <Route path="/tutorials/ninetydegpu" element={<NinetyDegPU />} />
+            <Route path="/tutorials/assistedoahs" element={<AssistedOAHS />} />
+            <Route path="/tutorials/oahs" element={<OAHS />} />
+            <Route path="/tutorials/oaflag" element={<OAFlag />} />
+            <Route path="/training/corestrengthening" element={guidePage(<CoreStrengthening />)} />
             <Route path="/training/traininglegs" element={guidePage(<TrainingLegs />)} />
             <Route path="/training/beginnerworkout" element={guidePage(<BeginnerWorkout />)} />
             <Route path="/training/intermediateworkout" element={guidePage(<IntermediateWorkout />)} />

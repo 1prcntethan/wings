@@ -27,16 +27,16 @@ export const skillLinks = new Map([
     ["Assisted Handstand", "/tutorials/assistedhs"],
     ["Handstand", "/tutorials/handstand"],
     ["Elevated Pike PU", "/tutorials/elevatedpikepu"],
-    ["Bent Arm Press to HS", "bent arm press to hs"],
-    ["Straight Arm Press to HS", "straight arm press to hs"],
+    ["Bent Arm Press to HS", "/tutorials/bentarmpress"],
+    ["Straight Arm Press to HS", "/tutorials/straightarmpress"],
     ["Bent Arm Stand", "/tutorials/bas"],
     ["Assisted HSPU", "/tutorials/assistedhspu"],
     ["HSPU", "/tutorials/hspu"],
-    ["Deep HSPU", "deep hspu"],
-    ["90 Degree PU", "90 degree pu"],
-    ["Assisted OAHS", "assisted oahs"],
-    ["OAHS", "oahs"],
-    ["OA Flag", "oa flag"],
+    ["Deep HSPU", "/tutorials/deephspu"],
+    ["90 Degree PU", "/tutorials/ninetydegpu"],
+    ["Assisted OAHS", "/tutorials/assistedoahs"],
+    ["OAHS", "/tutorials/oahs"],
+    ["OA Flag", "/tutorials/oaflag"],
   
     // VERTICAL PUSH SKILLS ^^^
   

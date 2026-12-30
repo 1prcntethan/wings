@@ -2,6 +2,34 @@ import "../components/heroblurb.css";
 
 export const heroBlurb = new Map([
   [
+    "oa-flag",
+    "The One Arm Handstand Flag (OA Flag) tilts a one-arm handstand sideways until your torso and legs angle out horizontally, demanding elite shoulder, serratus, and oblique power."
+  ],
+  [
+    "oahs",
+    "The One Arm Handstand (OAHS) balances your entire bodyweight upside down on a single hand, demanding elite shoulder elevation, wrist control, and years of patient precision."
+  ],
+  [
+    "assisted-oahs",
+    "The Assisted OAHS trains one-arm handstand alignment and shoulder loading while keeping fingertips, a block, or a wall for light support, bridging two-arm handstands to full OAHS."
+  ],
+  [
+    "ninety-deg-pu",
+    "The 90 Degree Push-up merges a freestanding handstand, a deep HSPU, and a bent-arm planche into one explosive, elite pushing skill that demands massive shoulder and core power."
+  ],
+  [
+    "deep-hspu",
+    "The Deep HSPU elevates your hands on parallettes or blocks so your head drops below hand level, turning the freestanding handstand push-up into a full-range vertical press."
+  ],
+  [
+    "straight-arm-press",
+    "The Straight Arm Press to Handstand lifts your hips into a handstand with completely locked elbows, combining deep pike or straddle flexibility with straight-arm shoulder power."
+  ],
+  [
+    "bent-arm-press",
+    "The Bent Arm Press to Handstand lifts you into a handstand without kicking up by leaning forward on bent arms, bridging pike push-ups to a full straight-arm press and HSPU."
+  ],
+  [
     "assisted-pushup",
     "The Assisted Push-Up is a regression of the Push-up, building strength in the chest, triceps, and core. It can be done as a knee push-up or an incline push-up."
   ],
