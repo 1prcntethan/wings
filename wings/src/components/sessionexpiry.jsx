@@ -2,13 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../config/auth-context.jsx";
 import { reportError } from "../config/sentry.js";
-import {
-  SESSION_NOTICE_MS,
-  claimExpiredDraft,
-  finishClaim,
-  hasLoggedWork,
-  sessionToLog,
-} from "../utilites/livesession.js";
+import { SESSION_NOTICE_MS, hasLoggedWork } from "../utilites/livesession.js";
+import { clearDraft, expiredDraft } from "../utilites/sessiondraft.js";
 
 export function ExpiredSessionSaver() {
   const { currentUser } = useAuth();
@@ -19,11 +14,11 @@ export function ExpiredSessionSaver() {
   useEffect(() => {
     if (!currentUser || location.pathname === "/workoutlog/session") return undefined;
     let cancelled = false;
-    const claimed = claimExpiredDraft(Date.now());
-    if (!claimed) return undefined;
+    const draft = expiredDraft(currentUser.uid);
+    if (!draft) return undefined;
 
-    if (!hasLoggedWork(claimed.draft)) {
-      finishClaim(null, true);
+    if (!hasLoggedWork(draft)) {
+      clearDraft(draft);
       setDismissed(false);
       setNotice("This session auto-ended at 4 hours.");
       return undefined;
@@ -31,25 +26,18 @@ export function ExpiredSessionSaver() {
 
     import("../config/firestore.js")
       .then(async (store) => {
-        const log = sessionToLog(
-          claimed.draft,
-          store.formatDate(store.getFitnessDateObject()),
-        );
-        await store.saveWorkoutLog(currentUser.uid, log);
-        try {
-          await store.creditWorkoutStreak(currentUser.uid, log.date);
-        } catch {
-          // The workout is saved. The streak can catch up on the next log.
-        }
-        finishClaim(claimed.raw, true);
+        const { streakWarning } = await store.saveLiveSession(currentUser.uid, draft);
         if (!cancelled) {
           setDismissed(false);
-          setNotice("This session auto-ended at 4 hours.");
+          setNotice(streakWarning || "This session auto-ended at 4 hours.");
         }
       })
       .catch((error) => {
         reportError(error, { where: "auto-end" });
-        finishClaim(claimed.raw, false);
+        if (!cancelled) {
+          setDismissed(false);
+          setNotice("Workout not saved yet. Resume it in the workout log to retry.");
+        }
       });
 
     return () => {

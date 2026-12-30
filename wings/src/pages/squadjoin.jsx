@@ -151,7 +151,9 @@ export function SquadJoin() {
             {!username && (
               <p className="squad-error">
                 {SQUAD_COPY.username}{" "}
-                <Link to="/settings">pick a username</Link>
+                <Link to="/settings" state={{ inviteCode: code, inviteUid: currentUser?.uid }}>
+                  pick a username
+                </Link>
               </p>
             )}
             {error && <p className="squad-error">{error}</p>}

@@ -1,3 +1,5 @@
+import { latestWorkoutQuery, persistSession, workoutRecord } from "./workoutwrites.js";
+import { clearStalePointer, markAccountDeleting } from "./deletion.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
@@ -890,5 +892,74 @@ describe("squad rules", { concurrency: 1 }, () => {
     }));
     await assertSucceeds(deleteDoc(doc(guestDb, "users", guest, "private", "squad")));
     await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss")));
+  });
+});
+
+describe("release recovery", { concurrency: 1 }, () => {
+  test("manual logs derive their set count and server timestamp", async () => {
+    const uid = "manual-log";
+    const db = await createUser(uid);
+    const record = workoutRecord({
+      date: utcDay(),
+      category: "push",
+      sections: {
+        warmup: [], primary: [{ name: "Dip", sets: "2", efforts: ["3", "5"] }],
+        secondary: [], volume: [],
+      },
+      setCount: 300,
+    });
+    assert.equal(record.setCount, 2);
+    await assertSucceeds(addDoc(collection(db, "users", uid, "workoutLogs"), record));
+  });
+
+  test("overlapping session saves and reloads keep one log and preserve later edits", async () => {
+    const uid = "session-retry";
+    const db = await createUser(uid);
+    const session = {
+      ownerUid: uid,
+      sessionId: "a".repeat(32),
+      phase: "summary",
+      startedAt: Date.now() - 5000,
+      finishedAt: Date.now(),
+      category: "push",
+      exercises: [{ section: "primary", name: "Dip", notes: "", efforts: ["6"] }],
+    };
+    const logs = collection(db, "users", uid, "workoutLogs");
+    await assert.rejects(persistSession(db, "other", session), /Invalid workout/);
+    await Promise.all([persistSession(db, uid, session), persistSession(db, uid, session)]);
+    const snap = await getDocs(logs);
+    assert.equal(snap.size, 1);
+    assert.equal(snap.docs[0].id, session.sessionId);
+    assert.equal(snap.docs[0].data().setCount, 1);
+    await updateDoc(snap.docs[0].ref, { category: "legs", loggedAt: serverTimestamp() });
+    await persistSession(db, uid, session);
+    assert.equal((await getDoc(snap.docs[0].ref)).data().category, "legs");
+
+    // The earlier log has the lexicographically larger ID.
+    await persistSession(db, uid, { ...session, sessionId: "1".repeat(32) });
+    assert.equal((await getDocs(latestWorkoutQuery(logs))).docs[0].id, "1".repeat(32));
+  });
+
+  test("deletion resumes after the profile is removed and the sign-in still exists", async () => {
+    const uid = "resuming-delete";
+    const db = await createUser(uid);
+    await markAccountDeleting(db, uid);
+    assert.equal((await getDoc(userDoc(db, uid))).data().deleting, true);
+    await markAccountDeleting(db, uid);
+    await deleteDoc(userDoc(db, uid));
+    await markAccountDeleting(db, uid);
+    await deleteDoc(userDoc(db, uid));
+    assert.equal((await getDoc(userDoc(db, uid))).exists(), false);
+    assert.equal((await getDoc(doc(db, "deletions", uid))).data().deleting, true);
+  });
+
+  test("removed members can clear stale squad pointers without accessing the roster", async () => {
+    const uid = "stale-member";
+    const db = await createUser(uid);
+    const pointer = doc(db, "users", uid, "private", "squad");
+    await setDoc(pointer, { role: "member", squadId: "previous", joinedAt: serverTimestamp() });
+    await assert.rejects(clearStalePointer(db, uid, "different"), /Squad changed/);
+    assert.equal(await clearStalePointer(db, uid, "previous"), true);
+    assert.equal((await getDoc(pointer)).exists(), false);
   });
 });

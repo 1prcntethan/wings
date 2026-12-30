@@ -196,8 +196,8 @@ function App() {
         <ScrollToTop>
           <InstallSheet />
           <UpdateToast />
-          <ExpiredSessionSaver />
-          <Suspense fallback={<Loading />}>
+          <ExpiredSessionSaver key={`expiry-${currentUser?.uid}`} />
+          <Suspense key={currentUser?.uid} fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Homepage />} />
             <Route path="/learn" element={<Learn />} />

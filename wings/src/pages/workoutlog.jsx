@@ -1,3 +1,5 @@
+import { clearDraft } from "../utilites/sessiondraft.js";
+import { useSessionDraft } from "../utilites/useSessionDraft.js";
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CreatableSelect from "react-select/creatable";
@@ -8,11 +10,9 @@ import { useAuth } from "../config/auth-context.jsx";
 import { skillTitle } from "../utilites/skilltitles.js";
 import {
   DEFAULT_REST,
-  DRAFT_KEY,
   REST_STEPS,
   formatClock,
   normalizeWorkoutLog,
-  parseDraft,
   restSeconds,
 } from "../utilites/livesession.js";
 import WorkoutHistory from "../components/workoutloghistory.jsx";
@@ -423,7 +423,7 @@ export function WorkoutLog() {
   const changedLogs = useRef(new Set());
   const savingLock = useRef(false);
   const previewRef = useRef(null);
-  const [sessionDraft, setSessionDraft] = useState(null);
+  const sessionDraft = useSessionDraft(currentUser?.uid);
   const [confirmDiscardDraft, setConfirmDiscardDraft] = useState(false);
   const [pendingStart, setPendingStart] = useState(null);
   const [editingLog, setEditingLog] = useState(null);
@@ -464,14 +464,6 @@ export function WorkoutLog() {
       setSessionNote("This session auto-ended at 4 hours.");
     }
   }, [location.state]);
-
-  useEffect(() => {
-    try {
-      setSessionDraft(parseDraft(localStorage.getItem(DRAFT_KEY)));
-    } catch {
-      setSessionDraft(null);
-    }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -782,11 +774,12 @@ export function WorkoutLog() {
       navigate("/workoutlog/session");
       return;
     }
-    navigate("/workoutlog/session", { state: { fresh: true } });
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true } });
   }
 
   function openSessionFromLog(log) {
-    navigate("/workoutlog/session", { state: { fresh: true, log } });
+    if (sessionDraft) clearDraft(sessionDraft);
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true, log } });
   }
 
   function handleStartFromLog(log) {
@@ -799,12 +792,7 @@ export function WorkoutLog() {
   }
 
   function discardDraft() {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // The banner still closes. A leftover draft can be discarded again.
-    }
-    setSessionDraft(null);
+    clearDraft(sessionDraft);
     setConfirmDiscardDraft(false);
   }
 

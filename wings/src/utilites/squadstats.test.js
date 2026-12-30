@@ -1,3 +1,4 @@
+import { inviteAfterUsername, squadMessage } from "./squadnavigation.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
@@ -293,4 +294,21 @@ describe("squad input", () => {
     assert.equal(isInviteCode(generateInviteCode(() => 0)), true);
     assert.equal(isInviteCode("ABC"), false);
   });
+});
+
+test("username setup returns only to a valid invite for the same user", () => {
+  const state = { inviteCode: "abcd1234", inviteUid: "me" };
+  assert.equal(inviteAfterUsername(state, "me", "Ada"), "/squad/join/abcd1234");
+  assert.equal(inviteAfterUsername(state, "other", "Ada"), null);
+  assert.equal(inviteAfterUsername(state, "me", ""), null);
+  assert.equal(inviteAfterUsername({ ...state, inviteCode: "../other" }, "me", "Ada"), null);
+  assert.equal(inviteAfterUsername(null, "me", "Ada"), null);
+});
+
+test("squad actions only expose known messages", () => {
+  const copy = { full: "That squad is full.", save: "Try again." };
+  assert.equal(squadMessage(new Error(copy.full), copy), copy.full);
+  assert.equal(squadMessage(new Error("internal details"), copy), copy.save);
+  assert.match(squadMessage({ code: "permission-denied", message: "internal" }, copy), /Refresh/);
+  assert.match(squadMessage({ code: "unavailable" }, copy), /connection/);
 });
