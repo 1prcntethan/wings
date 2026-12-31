@@ -500,7 +500,7 @@ a.settings-button {
   .squad-card[aria-label="Leaderboard"] .squad-member {
     grid-template-columns: 10px 22px 32px minmax(0, 1fr) 28px;
     gap: 6px 8px;
-    padding: 0;
+    padding: 0 12px 0 0;
     min-height: 52px;
   }
 
