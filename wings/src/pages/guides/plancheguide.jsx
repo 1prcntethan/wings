@@ -83,7 +83,6 @@ export function PlancheGuide() {
 
       <div className="guide-container">
         <div className="guide-heading">planche i</div>
-        <div className="guide-heading">planche lean & pseudo push-ups</div>
 
         <div className="guide-text">
           So, you want to learn the Planche. Your first step is getting
@@ -108,7 +107,6 @@ export function PlancheGuide() {
           every rep and fully protract at the top.
         </div>
 
-        <div className="guide-heading">tuck planche</div>
         <div className="guide-text">
           Once you can hold a solid{" "}
           <Link to="/tutorials/planchelean" className="guide-external-link">
@@ -144,7 +142,6 @@ export function PlancheGuide() {
 
       <div className="guide-container">
         <div className="guide-heading">planche ii</div>
-        <div className="guide-heading">advanced tuck planche</div>
         <div className="guide-text">
           From a strong tuck, you'll open your knees back so your thighs point
           straight down to the floor in the{" "}
@@ -167,7 +164,6 @@ export function PlancheGuide() {
           clean holds here.
         </div>
 
-        <div className="guide-heading">planche push-ups</div>
         <div className="guide-text">
           Once your tuck and advanced tuck holds feel stable, start mixing in{" "}
           <Link to="/tutorials/tuckplpu" className="guide-external-link">
@@ -182,7 +178,6 @@ export function PlancheGuide() {
           directly to longer holds.
         </div>
 
-        <div className="guide-heading">super advanced tuck</div>
         <div className="guide-text">
           The jump from Adv. Tuck to Straddle Planche is brutal, which is where
           the{" "}
@@ -207,7 +202,6 @@ export function PlancheGuide() {
           stage. Progress slows way down here, and that's completely normal.
         </div>
 
-        <div className="guide-heading">straddle planche</div>
         <div className="guide-text">
           The{" "}
           <Link to="/tutorials/straddlepl" className="guide-external-link">
@@ -224,7 +218,6 @@ export function PlancheGuide() {
           once your base is strong enough.
         </div>
 
-        <div className="guide-heading">half lay & full planche</div>
         <div className="guide-text">
           Once your{" "}
           <Link to="/tutorials/straddlepl" className="guide-external-link">
@@ -251,7 +244,6 @@ export function PlancheGuide() {
           arms, high hips, or a sagging lower back before they become habits.
         </div>
 
-        <div className="guide-heading">bands</div>
         <div className="guide-text">
           If you feel stuck between progressions,{" "}
           <strong>resistance bands</strong> are one of the best tools you can

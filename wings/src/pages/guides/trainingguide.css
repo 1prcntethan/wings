@@ -183,3 +183,21 @@
         width: 80%;
     }
 }
+.creator-note {
+    width: min(86%, 780px);
+    margin: clamp(32px, 6vw, 80px) auto;
+
+    .guide-hero--title {
+        display: block;
+        margin: 0 0 1em;
+        padding: 0;
+        font-weight: inherit;
+        text-wrap: balance;
+    }
+
+    .guide-text {
+        text-align: left;
+        margin: 1.25em 0;
+        padding: 0;
+    }
+}
