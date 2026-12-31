@@ -566,3 +566,124 @@ a.settings-button {
     padding: 12px 16px;
   }
 }
+
+/* Squad dashboard */
+.squad-page[data-screen="squad-home"] {
+  width: min(1120px, 100%);
+}
+
+.squad-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.squad-overview .squad-card {
+  margin: 0;
+  border-radius: 18px;
+}
+
+.squad-banner {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(16px, 2.2vw, 28px);
+  background: linear-gradient(135deg, #331c32, #252525 70%);
+  border: 1px solid rgba(182, 109, 163, .22);
+  border-radius: 22px;
+}
+
+.squad-banner .squad-head { margin: 0; align-items: center; }
+.squad-banner .squad-title { font-size: clamp(22px, 2.6vw, 32px); overflow-wrap: anywhere; }
+.squad-banner .squad-rank {
+  border: 0;
+  background: transparent;
+  padding: 16px 0 0;
+  border-radius: 0;
+  border-top: 1px solid #333;
+}
+.squad-banner .squad-rank-head { flex-wrap: wrap; }
+.squad-banner .squad-rank-head h2 { overflow-wrap: anywhere; }
+.squad-banner .squad-note { margin: 6px 0 0; }
+.squad-overview .squad-toggle button[aria-pressed="true"] { background: #b66da3; }
+.squad-overview .squad-card h2 { margin: 0; }
+.squad-summary h2 {
+  font-family: "Major Mono Display", monospace;
+  font-size: 1.2rem;
+  letter-spacing: .04em;
+}
+
+.squad-overview .squad-board ol { margin-top: 18px; gap: 10px; }
+.squad-overview .squad-board .squad-member { min-height: 68px; box-sizing: border-box; }
+.squad-board .squad-meta { margin-top: 6px; }
+.squad-board .squad-place { text-align: center; }
+
+.squad-card .squad-attendance {
+  display: flex;
+  justify-content: space-around;
+  gap: 3px;
+  margin: 18px 0 22px;
+  font: 400 12px "Fira Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #c9c9c9;
+}
+.squad-attendance li {
+  flex: 1;
+  max-width: 26px;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+.squad-attendance li[aria-current] { color: #bbca88; }
+.squad-attendance li div {
+  height: 76px;
+  display: flex;
+  align-items: end;
+  background: #141414;
+  border-radius: 6px;
+}
+.squad-attendance li div span {
+  width: 100%;
+  background: #b66da3;
+  border-radius: inherit;
+}
+.squad-attendance li[aria-current] div span { background: #bbca88; }
+.squad-summary .squad-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.squad-summary .squad-stats p {
+  text-align: center;
+  padding: 14px 2px;
+  border-radius: 12px;
+  background: #1b1b1b;
+  overflow-wrap: anywhere;
+}
+.squad-summary .training-icon { width: 20px; height: 20px; }
+.squad-summary .squad-stats b { margin: 5px 0; }
+.squad-summary .squad-note:last-child { margin: 16px 0 0; }
+
+@media (min-width: 820px) {
+  .squad-page[data-screen="squad-home"] { padding-inline: 28px; }
+  .squad-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+  .squad-banner { grid-column: 1/-1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+  .squad-banner .squad-rank { border: 0; border-left: 1px solid #333; padding: 0 0 0 22px; }
+  .squad-overview .squad-toggle { grid-column: 1/-1; width: min(100%, 338px); }
+  .squad-overview .squad-board, .squad-overview .squad-summary { padding: 22px; }
+  .squad-page[data-screen="squad-empty"][data-ready="ready"] {
+    width: min(900px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 22px;
+  }
+  .squad-page[data-screen="squad-empty"] > :not(form) { grid-column: 1/-1; }
+}
+
+@media (max-width: 959px) {
+  .squad-banner .squad-head { grid-template-columns: 1fr; }
+  .squad-banner .squad-manage-link { justify-self: stretch; }
+}
+@media (max-width: 360px) {
+  .squad-summary .squad-stats { grid-template-columns: 1fr 1fr; }
+}
