@@ -37,6 +37,10 @@ import {
 } from "../utilites/workoutstats.js";
 import { UnverifiedNotice } from "../components/unverified.jsx";
 import "./dashboard.css";
+import "../components/trainingpanels.css";
+import { TrainingIcon } from "../components/trainingicons";
+import { Drawing } from "../utilites/drawings/drawing";
+import { loadSkillImage } from "../utilites/skillImage";
 
 const GUIDES = [
   { title: "Gym vs Calisthenics", to: "/training/gymvscalisthenics" },
@@ -321,7 +325,6 @@ export function Dashboard() {
           </p>
         ) : (
           <div className="dash-grid">
-            <div className="dash-col">
             <section className="dash-card dash-streak">
               <div className="dash-streak-top">
                 <span className="dash-flame" aria-hidden="true">
@@ -381,6 +384,7 @@ export function Dashboard() {
               {logError && <p className="dash-note">{logError}</p>}
             </section>
 
+            <div className="dash-col">
             <section className="dash-block dash-last-block">
               <div className="dash-kicker">
                 <span>last workout</span>
@@ -510,7 +514,9 @@ export function Dashboard() {
                 <ul className="dash-reached-list">
                   {reached.map((skill) => (
                     <li key={skill.id}>
-                      <i className={`is-${skill.status === "in progress" ? "progress" : skill.status}`} />
+                      <span className={`dash-skill-art is-${skill.status === "in progress" ? "progress" : skill.status}`} aria-hidden="true">
+                        <Drawing load={loadSkillImage} name={skill.name} svgId={`dashboard-${skill.id}`} />
+                      </span>
                       <span>
                         <strong>{skill.title}</strong>
                         <small>{skill.group} · {skill.rp} Rp</small>
@@ -534,10 +540,10 @@ export function Dashboard() {
               </div>
               <div className="dash-card dash-learn">
               <div className="dash-learn-grid">
-                <Link to="/training">training</Link>
-                <Link to="/tutorials">tutorials</Link>
-                <Link to="/terminology">terminology</Link>
-                <Link to="/howtouseguide">how to use</Link>
+                <Link to="/training"><TrainingIcon name="book" />training</Link>
+                <Link to="/tutorials"><TrainingIcon name="video" />tutorials</Link>
+                <Link to="/terminology"><TrainingIcon name="terms" />terminology</Link>
+                <Link to="/howtouseguide"><TrainingIcon name="help" />how to use</Link>
               </div>
               </div>
             </section>
