@@ -10,6 +10,8 @@ import {
   logSummary,
 } from "../utilites/workoutstats.js";
 import "./workoutloghistory.css";
+import "./trainingpanels.css";
+import { TrainingIcon } from "./trainingicons";
 
 function IconSearch() {
   return (
@@ -136,18 +138,18 @@ function LogCard({
           </span>
         ) : (
           <span className="wh-icon-row">
-            <button type="button" aria-label="Start live session" disabled={log.pending} onClick={() => onStart(log)}>
+            <button type="button" aria-label="Start live session" title="Start live session" disabled={log.pending} onClick={() => onStart(log)}>
               <IconPlay />
             </button>
-            <button type="button" aria-label="Copy workout" disabled={log.pending} onClick={() => onCopy(log)}>
+            <button type="button" aria-label="Copy workout" title="Copy workout" disabled={log.pending} onClick={() => onCopy(log)}>
               <IconCopy />
             </button>
-            <button type="button" aria-label="Edit workout" disabled={log.pending} onClick={() => onEdit(log)}>
+            <button type="button" aria-label="Edit workout" title="Edit workout" disabled={log.pending} onClick={() => onEdit(log)}>
               <IconEdit />
             </button>
             <button
               type="button"
-              aria-label="Share workout"
+              aria-label="Share workout" title="Share workout"
               disabled={sharing || log.pending}
               onClick={async () => {
                 if (sharing) return;
@@ -167,7 +169,7 @@ function LogCard({
             <button
               type="button"
               className="wh-danger"
-              aria-label="Delete workout"
+              aria-label="Delete workout" title="Delete workout"
               disabled={log.pending}
               onClick={() => onDelete(log)}
             >
@@ -247,140 +249,145 @@ export default function WorkoutHistory({
 
   return (
     <div className="wh-history">
-      <div className="wh-tools">
-        <h1>Workout log</h1>
-        <button
-          type="button"
-          className="wh-search-btn"
-          aria-label="Search workouts"
-          aria-pressed={searchOpen}
-          onClick={onToggleSearch}
-        >
-          <IconSearch />
-        </button>
-      </div>
-      {searchOpen && (
-        <input
-          className="wh-search"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search loaded workouts"
-        />
-      )}
-      <div className="wh-filters wh-ranges" role="group" aria-label="Range">
-        {STAT_RANGES.map((range) => (
-          <button
-            key={range.id}
-            type="button"
-            aria-pressed={rangeId === range.id}
-            onClick={() => onRange(range.id)}
-          >
-            {rangeChipLabel(range.id)}
-          </button>
-        ))}
-      </div>
-      {statsStatus === "error" ? (
-        <p className="wh-error">
-          {statsError}{" "}
-          <button type="button" onClick={onRetryStats}>retry</button>
-        </p>
-      ) : (
-        <div className="wh-stats" aria-busy={statsStatus === "loading"}>
-          <p><b>{stats ? stats.workouts : "…"}</b><span>workouts</span></p>
-          <p>
-            <b>
-              {stats ? formatTrainedTime(stats.durationSec) : "…"}
-            </b>
-            <span>tracked time</span>
-          </p>
-          <p><b>{stats ? stats.sets : "…"}</b><span>total sets</span></p>
-        </div>
-      )}
-      {statsStatus === "ready" && stats?.timedWorkouts > 0 && stats.timedWorkouts < stats.workouts && (
-        <p className="wh-note">Tracked time includes {stats.timedWorkouts} of {stats.workouts} workouts.</p>
-      )}
-      {stats?.partialSets && (
-        <p className="wh-note">
-          Sets include workouts saved with a set total. Older logs still count as workouts.
-        </p>
-      )}
-      <div className="wh-actions">
-        <button type="button" className="wh-ghost" onClick={onLogWorkout}>+ log workout</button>
-        <button type="button" className="wh-go" onClick={onStartSession}>start session</button>
-      </div>
-      <div className="wh-filters wh-cat-filters" role="group" aria-label="Category">
-        {LOG_FILTERS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={filter === item.id}
-            onClick={() => onFilter(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      {query.trim() && (
-        <p className="wh-note">Search checks workouts that are already loaded.</p>
-      )}
-      <h2>{monthTitle}</h2>
-      {currentStatus === "loading" && <p className="wh-empty">Loading this month...</p>}
-      {currentStatus === "error" && (
-        <p className="wh-error">
-          {currentError}{" "}
-          <button type="button" onClick={onRetryCurrent}>retry</button>
-        </p>
-      )}
-      {currentStatus === "ready" && currentLogs.length === 0 && (
-        <p className="wh-empty">No workouts this month.</p>
-      )}
-      {currentStatus === "ready" && currentLogs.length > 0 && (
-        <LogList logs={currentLogs} filter={filter} query={query} {...cardProps} />
-      )}
-      {currentStatus === "ready" && onMoreMonth && (
-        <>
-          {moreStatus === "error" && <p className="wh-error" role="alert">Couldn't load more workouts.</p>}
-          <button type="button" className="wh-fold" disabled={moreStatus === "loading"} onClick={onMoreMonth}>
-            {moreStatus === "loading" ? "Loading..." : moreStatus === "error" ? "Retry" : "Load more this month"}
-          </button>
-        </>
-      )}
-      {deleteError && <p className="wh-error">{deleteError}</p>}
-      {placeholders.map((entry) => {
-        const open = Boolean(openKeys[entry.key]);
-        const logs = archive[entry.key].logs;
-        return (
-          <section key={entry.key} className="wh-fold-wrap">
+      <h1>Workout log</h1>
+      <section className="wh-overview" aria-label="Training summary">
+        <div className="wh-filters wh-ranges" role="group" aria-label="Range">
+          {STAT_RANGES.map((range) => (
             <button
+              key={range.id}
               type="button"
-              className="wh-fold"
-              aria-expanded={open}
-              onClick={() => onToggle(entry)}
+              aria-pressed={rangeId === range.id}
+              onClick={() => onRange(range.id)}
             >
-              <span>{entry.label}</span>
-              <span>{open ? "Hide" : "Show"}</span>
+              {rangeChipLabel(range.id)}
             </button>
-            {open && (
-              <div className="wh-fold-panel">
-                <LogList logs={logs} filter={filter} query={query} {...cardProps} />
-              </div>
-            )}
-          </section>
-        );
-      })}
-      {archiveStatus == null && (
-        <button type="button" className="wh-fold" onClick={onLoadOlder}>Show older workouts</button>
-      )}
-      {archiveStatus === "loading" && <p className="wh-empty" role="status">Loading older workouts...</p>}
-      {archiveStatus === "error" && (
-        <p className="wh-error">
-          Couldn't load older workouts.{" "}
-          <button type="button" onClick={onLoadOlder}>retry</button>
-        </p>
-      )}
-      {archiveStatus === "ready" && (
-        <button type="button" className="wh-fold" onClick={onLoadOlder}>Load older workouts</button>
-      )}
+          ))}
+        </div>
+        {statsStatus === "error" ? (
+          <p className="wh-error">
+            {statsError}{" "}
+            <button type="button" onClick={onRetryStats}>retry</button>
+          </p>
+        ) : (
+          <div className="wh-stats" aria-busy={statsStatus === "loading"}>
+            <p><TrainingIcon name="workouts" /><b>{stats ? stats.workouts : "…"}</b><span>workouts</span></p>
+            <p><TrainingIcon name="time" />
+              <b>
+                {stats ? formatTrainedTime(stats.durationSec) : "…"}
+              </b>
+              <span>tracked time</span>
+            </p>
+            <p><TrainingIcon name="sets" /><b>{stats ? stats.sets : "…"}</b><span>total sets</span></p>
+          </div>
+        )}
+        {statsStatus === "ready" && stats?.timedWorkouts > 0 && stats.timedWorkouts < stats.workouts && (
+          <p className="wh-note">Tracked time includes {stats.timedWorkouts} of {stats.workouts} workouts.</p>
+        )}
+        {stats?.partialSets && (
+          <p className="wh-note">
+            Sets include workouts saved with a set total. Older logs still count as workouts.
+          </p>
+        )}
+        <div className="wh-actions">
+          <button type="button" className="wh-ghost" onClick={onLogWorkout}>+ log workout</button>
+          <button type="button" className="wh-go" onClick={onStartSession}><TrainingIcon name="play" />start session</button>
+        </div>
+      </section>
+      <section className="wh-timeline" aria-label="Workout history">
+        <div className="wh-tools">
+          <h2>History</h2>
+          <button
+            type="button"
+            className="wh-search-btn"
+            aria-label="Search workouts"
+            aria-pressed={searchOpen}
+            onClick={onToggleSearch}
+          >
+            <IconSearch />
+          </button>
+        </div>
+        {searchOpen && (
+          <input
+            className="wh-search"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder="Search loaded workouts"
+          />
+        )}
+        <div className="wh-filters wh-cat-filters" role="group" aria-label="Category">
+          {LOG_FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={filter === item.id}
+              onClick={() => onFilter(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {query.trim() && (
+          <p className="wh-note">Search checks workouts that are already loaded.</p>
+        )}
+        <h2>{monthTitle}</h2>
+        {currentStatus === "loading" && <p className="wh-empty">Loading this month...</p>}
+        {currentStatus === "error" && (
+          <p className="wh-error">
+            {currentError}{" "}
+            <button type="button" onClick={onRetryCurrent}>retry</button>
+          </p>
+        )}
+        {currentStatus === "ready" && currentLogs.length === 0 && (
+          <p className="wh-empty">No workouts this month.</p>
+        )}
+        {currentStatus === "ready" && currentLogs.length > 0 && (
+          <LogList logs={currentLogs} filter={filter} query={query} {...cardProps} />
+        )}
+        {currentStatus === "ready" && onMoreMonth && (
+          <>
+            {moreStatus === "error" && <p className="wh-error" role="alert">Couldn't load more workouts.</p>}
+            <button type="button" className="wh-fold" disabled={moreStatus === "loading"} onClick={onMoreMonth}>
+              {moreStatus === "loading" ? "Loading..." : moreStatus === "error" ? "Retry" : "Load more this month"}
+            </button>
+          </>
+        )}
+        {deleteError && <p className="wh-error">{deleteError}</p>}
+        {placeholders.map((entry) => {
+          const open = Boolean(openKeys[entry.key]);
+          const logs = archive[entry.key].logs;
+          return (
+            <section key={entry.key} className="wh-fold-wrap">
+              <button
+                type="button"
+                className="wh-fold"
+                aria-expanded={open}
+                onClick={() => onToggle(entry)}
+              >
+                <span>{entry.label}</span>
+                <span>{open ? "Hide" : "Show"}</span>
+              </button>
+              {open && (
+                <div className="wh-fold-panel">
+                  <LogList logs={logs} filter={filter} query={query} {...cardProps} />
+                </div>
+              )}
+            </section>
+          );
+        })}
+        {archiveStatus == null && (
+          <button type="button" className="wh-fold" onClick={onLoadOlder}>Show older workouts</button>
+        )}
+        {archiveStatus === "loading" && <p className="wh-empty" role="status">Loading older workouts...</p>}
+        {archiveStatus === "error" && (
+          <p className="wh-error">
+            Couldn't load older workouts.{" "}
+            <button type="button" onClick={onLoadOlder}>retry</button>
+          </p>
+        )}
+        {archiveStatus === "ready" && (
+          <button type="button" className="wh-fold" onClick={onLoadOlder}>Load older workouts</button>
+        )}
+      </section>
     </div>
   );
 }
