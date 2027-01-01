@@ -112,13 +112,13 @@ export function MuscleUp() {
         link1="/tutorials/pullup"
         link2="/tutorials/waistpullup"
         link3="/tutorials/muscleup"
-        link4="#"
-        link5="#"
+        link4="/tutorials/archerpullup"
+        link5="/tutorials/oacoap"
         svg1="pull-up"
         svg2="waist-pull-up"
         svg3="muscle-up"
-        svg4=""
-        svg5=""
+        svg4="archer-pullup"
+        svg5="oac-oap"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

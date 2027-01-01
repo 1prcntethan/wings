@@ -90,7 +90,7 @@ export function AssistedInvRow() {
         link2="#"
         link3="/tutorials/assistedinvrow"
         link4="/tutorials/invertedrow"
-        link5="#"
+        link5="/tutorials/fullfl"
         svg1="NA"
         svg2="NA"
         svg3="assisted-inv-row"

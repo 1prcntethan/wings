@@ -92,13 +92,13 @@ export function FrontLever() {
         link1="/tutorials/invertedrow"
         link2="/tutorials/halflayfl"
         link3="/tutorials/fullfl"
-        link4="#"
-        link5="#"
+        link4="/tutorials/fullflrow"
+        link5="/tutorials/fltouch"
         svg1="inverted-row"
         svg2="half-lay-fl"
         svg3="full-fl"
-        svg4=""
-        svg5=""
+        svg4="full-fl-row"
+        svg5="fl-touch"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

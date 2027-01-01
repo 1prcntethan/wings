@@ -106,7 +106,7 @@ export function PlancheLean() {
         link2="/tutorials/pushup"
         link3="/tutorials/planchelean"
         link4="/tutorials/pseudopu"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="NA"
         svg2="push-up"
         svg3="planche-lean"

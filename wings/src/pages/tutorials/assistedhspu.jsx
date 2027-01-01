@@ -99,12 +99,12 @@ export function AssistedHSPU() {
         link2="/tutorials/bas"
         link3="/tutorials/assistedhspu"
         link4="/tutorials/hspu"
-        link5="#"
+        link5="/tutorials/ninetydegpu"
         svg1="pike-pu"
         svg2="bas"
         svg3="assisted-hspu"
         svg4="hspu"
-        svg5=""
+        svg5="ninety-deg-pu"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

@@ -132,7 +132,7 @@ export function Squad() {
     <>
       <Navbar />
       <main className="squad-page" data-screen={squad ? "squad-home" : "squad-empty"} data-ready={status}>
-        <p className="squad-kicker">squad</p>
+        {!squad && <p className="squad-kicker">squad</p>}
         {status === "loading" && <p className="squad-note">Loading your squad...</p>}
         {status === "error" && (
           <>
@@ -207,22 +207,34 @@ export function Squad() {
           </>
         )}
         {status === "ready" && squad && (
-          <>
-            <div className="squad-head">
-              <div className="squad-head-copy">
-                <h1 className="squad-title">{squad.name}</h1>
-                <p className="squad-lead">
-                  {squad.memberCount || members.length}/{squad.maxMembers || 10} members
-                </p>
+          <div className="squad-overview">
+            <div className="squad-banner">
+              <div className="squad-head">
+                <div className="squad-head-copy">
+                  <p className="squad-kicker">squad</p>
+                  <h1 className="squad-title">{squad.name}</h1>
+                  <p className="squad-lead">
+                    {squad.memberCount || members.length}/{squad.maxMembers || 10} members
+                  </p>
+                </div>
+                <Link
+                  to="/squad/settings"
+                  className="settings-button settings-button--primary squad-manage-link"
+                >
+                  manage squad
+                </Link>
               </div>
-              <Link
-                to="/squad/settings"
-                className="settings-button settings-button--primary squad-manage-link"
-              >
-                manage squad
-              </Link>
+              <SquadRankCard group={group} />
             </div>
-            <section className="squad-card" aria-label="Leaderboard">
+            <div className="squad-toggle" role="group" aria-label="Time range">
+              <button type="button" aria-pressed={range === "week"} onClick={() => setRange("week")}>
+                this week
+              </button>
+              <button type="button" aria-pressed={range === "last14"} onClick={() => setRange("last14")}>
+                last 14 days
+              </button>
+            </div>
+            <section className="squad-card squad-board" aria-label="Leaderboard">
               <h2>leaderboard</h2>
               <ol>
                 {members.map((member, index) => {
@@ -245,9 +257,8 @@ export function Squad() {
                 })}
               </ol>
             </section>
-            <SquadRankCard group={group} />
-            <SquadStats overview={overview} range={range} onRange={setRange} />
-          </>
+            <SquadStats overview={overview} members={members} period={window} todayKey={todayKey} />
+          </div>
         )}
       </main>
       <Footer />

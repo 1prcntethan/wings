@@ -86,13 +86,13 @@ export function SplitSquat() {
         link1="/tutorials/squat"
         link2="#"
         link3="/tutorials/splitsquat"
-        link4="#"
-        link5="#"
+        link4="/tutorials/bulgariansplitsquat"
+        link5="/tutorials/pistolsquat"
         svg1="bw-squat"
         svg2="NA"
         svg3="split-squat"
-        svg4="#"
-        svg5="#"
+        svg4="bulgarian-split-squat"
+        svg5="pistol-squat"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

@@ -89,15 +89,15 @@ export function HSPU() {
         name4="Deep HSPU"
         name5="90 Degree PU"
         link1="/tutorials/pikepu"
-        link2="/tutorials/bas"
-        link3="/tutorials/assistedhspu"
-        link4="/tutorials/hspu"
-        link5="#"
+        link2="/tutorials/assistedhspu"
+        link3="/tutorials/hspu"
+        link4="/tutorials/deephspu"
+        link5="/tutorials/ninetydegpu"
         svg1="pike-pu"
         svg2="assisted-hspu"
         svg3="hspu"
         svg4="deep-hspu"
-        svg5=""
+        svg5="ninety-deg-pu"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

@@ -20,7 +20,7 @@ const SECTIONS = [
       { title: "Gym vs Calisthenics", to: "/training/gymvscalisthenics", badge: "NEW" },
       { title: "Full Body vs Split Training", to: "/training/fullbodyvssplit", badge: "NEW" },
       { title: "Rest & Recovery", to: "/training/restandrecovery", badge: "NEW" },
-      { title: "Conditioning & Activation", to: "/tutorials/incomplete" },
+      { title: "Conditioning & Activation", to: "/training/conditioningactivation" },
     ],
   },
   {
@@ -30,7 +30,7 @@ const SECTIONS = [
     guides: [
       { title: "Push Roadmap", to: "/training/pushrmp" },
       { title: "Pull Roadmap", to: "/training/pullrmp" },
-      { title: "Legs Roadmap", to: "/tutorials/incomplete" },
+      { title: "Legs Roadmap", to: "/training/legsrmp" },
     ],
   },
   {
@@ -39,8 +39,8 @@ const SECTIONS = [
     guides: [
       { title: "Structuring a Calisthenics Workout (Beginner)", to: "/training/beginnerworkout" },
       { title: "Structuring a Calisthenics Workout (Intermediate)", to: "/training/intermediateworkout" },
-      { title: "Strengthening your Core", to: "/tutorials/incomplete" },
-      { title: "Training Legs", to: "/tutorials/incomplete" },
+      { title: "Strengthening your Core", to: "/training/corestrengthening" },
+      { title: "Training Legs", to: "/training/traininglegs" },
     ],
   },
   {
@@ -48,7 +48,7 @@ const SECTIONS = [
     title: "skill guides",
     guides: [
       { title: "Handstand Guide", to: "/training/handstandguide" },
-      { title: "Planche Guide", to: "/tutorials/incomplete" },
+      { title: "Planche Guide", to: "/training/plancheguide" },
       { title: "Front Lever Guide", to: "/training/frontleverguide" },
     ],
   },
@@ -57,15 +57,16 @@ const SECTIONS = [
     title: "nutrition",
     guides: [
       { title: "General Nutrition Guide", to: "/training/generalnutrition", badge: "NEW" },
-      { title: "Bulking vs Cutting Guide", to: "/tutorials/incomplete" },
+      { title: "Bulking vs Cutting Guide", to: "/training/bulkingvscutting" },
     ],
   },
   {
     id: "misc",
     title: "misc. guides",
     guides: [
-      { title: "Breaking Through Plateaus", to: "/tutorials/incomplete" },
-      { title: "Setting Realistic Goals", to: "/tutorials/incomplete" },
+      { title: "Breaking Through Plateaus", to: "/training/breakingplateaus" },
+      { title: "Setting Realistic Goals", to: "/training/settingrealisticgoals" },
+      { title: "Note from the Creator", to: "/training/creatornote" },
     ],
   },
   {

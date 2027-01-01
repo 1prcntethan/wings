@@ -1,5 +1,4 @@
 import {
-  captureGoogleCredential,
   doCreateUserWithEmailAndPassword,
   doSignInWithGoogle,
 } from "../config/auth.js";
@@ -43,9 +42,6 @@ export function CreateAccountPage() {
       await doSignInWithGoogle();
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      if (error?.code === "auth/account-exists-with-different-credential") {
-        captureGoogleCredential(error);
-      }
       setFormError(accountErrorMessage(error));
       setBusy(false);
     }

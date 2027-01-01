@@ -1,3 +1,4 @@
+import { useSessionDraft } from "../utilites/useSessionDraft.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/navbar";
@@ -9,6 +10,7 @@ import {
   formatDate,
   getFitnessDateObject,
   ensureUserDoc,
+  deletionPending,
   getLatestWorkoutLog,
   getUserDoc,
   getWorkoutStats,
@@ -19,7 +21,7 @@ import { reportError } from "../config/sentry.js";
 import { skillRP, skillRPDenominator } from "../utilites/skilltorp.js";
 import { inProgressReached } from "../utilites/skillgroups.js";
 import { weekDots } from "../utilites/streakweek.js";
-import { DRAFT_KEY, normalizeWorkoutLog, parseDraft } from "../utilites/livesession.js";
+import { normalizeWorkoutLog } from "../utilites/livesession.js";
 import { loadDesignPreview } from "../utilites/designpreview.js";
 import { readPendingSquadCode } from "../config/squads.js";
 import { SquadCard } from "../components/squadcard.jsx";
@@ -35,6 +37,10 @@ import {
 } from "../utilites/workoutstats.js";
 import { UnverifiedNotice } from "../components/unverified.jsx";
 import "./dashboard.css";
+import "../components/trainingpanels.css";
+import { TrainingIcon } from "../components/trainingicons";
+import { Drawing } from "../utilites/drawings/drawing";
+import { loadSkillImage } from "../utilites/skillImage";
 
 const GUIDES = [
   { title: "Gym vs Calisthenics", to: "/training/gymvscalisthenics" },
@@ -111,21 +117,13 @@ export function Dashboard() {
   const [monthStats, setMonthStats] = useState(null);
   const [statsNote, setStatsNote] = useState("");
   const [monthName, setMonthName] = useState("");
-  const [draft, setDraft] = useState(null);
+  const draft = useSessionDraft(currentUser?.uid);
   const [status, setStatus] = useState("loading");
   const [loadError, setLoadError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [logging, setLogging] = useState(false);
   const [logError, setLogError] = useState(null);
   const [restDays, setRestDays] = useState([]);
-
-  useEffect(() => {
-    try {
-      setDraft(parseDraft(localStorage.getItem(DRAFT_KEY)));
-    } catch {
-      setDraft(null);
-    }
-  }, []);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -177,6 +175,10 @@ export function Dashboard() {
           ),
         ]);
         if (cancelled) return;
+        if (data?.deleting || (!data && await deletionPending(currentUser.uid))) {
+          if (!cancelled) navigate("/settings", { replace: true });
+          return;
+        }
         if (!data) {
           setLoadError("Couldn't load your progress.");
           setStatus("error");
@@ -216,7 +218,7 @@ export function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [currentUser, retryCount]);
+  }, [currentUser, navigate, retryCount]);
 
   async function handleRest() {
     if (status !== "ready" || loggedToday || logging) return;
@@ -260,7 +262,7 @@ export function Dashboard() {
       navigate("/workoutlog/session");
       return;
     }
-    navigate("/workoutlog/session", { state: { fresh: true } });
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true } });
   }
 
   function repeatWorkout() {
@@ -268,7 +270,7 @@ export function Dashboard() {
       navigate("/workoutlog/session");
       return;
     }
-    navigate("/workoutlog/session", { state: { fresh: true, log: latest } });
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true, log: latest } });
   }
 
   const today = formatDate(getFitnessDateObject());
@@ -323,7 +325,6 @@ export function Dashboard() {
           </p>
         ) : (
           <div className="dash-grid">
-            <div className="dash-col">
             <section className="dash-card dash-streak">
               <div className="dash-streak-top">
                 <span className="dash-flame" aria-hidden="true">
@@ -383,6 +384,7 @@ export function Dashboard() {
               {logError && <p className="dash-note">{logError}</p>}
             </section>
 
+            <div className="dash-col">
             <section className="dash-block dash-last-block">
               <div className="dash-kicker">
                 <span>last workout</span>
@@ -512,7 +514,9 @@ export function Dashboard() {
                 <ul className="dash-reached-list">
                   {reached.map((skill) => (
                     <li key={skill.id}>
-                      <i className={`is-${skill.status === "in progress" ? "progress" : skill.status}`} />
+                      <span className={`dash-skill-art is-${skill.status === "in progress" ? "progress" : skill.status}`} aria-hidden="true">
+                        <Drawing load={loadSkillImage} name={skill.name} svgId={`dashboard-${skill.id}`} />
+                      </span>
                       <span>
                         <strong>{skill.title}</strong>
                         <small>{skill.group} · {skill.rp} Rp</small>
@@ -536,10 +540,10 @@ export function Dashboard() {
               </div>
               <div className="dash-card dash-learn">
               <div className="dash-learn-grid">
-                <Link to="/training">training</Link>
-                <Link to="/tutorials">tutorials</Link>
-                <Link to="/terminology">terminology</Link>
-                <Link to="/howtouseguide">how to use</Link>
+                <Link to="/training"><TrainingIcon name="book" />training</Link>
+                <Link to="/tutorials"><TrainingIcon name="video" />tutorials</Link>
+                <Link to="/terminology"><TrainingIcon name="terms" />terminology</Link>
+                <Link to="/howtouseguide"><TrainingIcon name="help" />how to use</Link>
               </div>
               </div>
             </section>

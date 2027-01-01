@@ -1,3 +1,5 @@
+import { clearDraft } from "../utilites/sessiondraft.js";
+import { useSessionDraft } from "../utilites/useSessionDraft.js";
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CreatableSelect from "react-select/creatable";
@@ -8,11 +10,9 @@ import { useAuth } from "../config/auth-context.jsx";
 import { skillTitle } from "../utilites/skilltitles.js";
 import {
   DEFAULT_REST,
-  DRAFT_KEY,
   REST_STEPS,
   formatClock,
   normalizeWorkoutLog,
-  parseDraft,
   restSeconds,
 } from "../utilites/livesession.js";
 import WorkoutHistory from "../components/workoutloghistory.jsx";
@@ -423,7 +423,7 @@ export function WorkoutLog() {
   const changedLogs = useRef(new Set());
   const savingLock = useRef(false);
   const previewRef = useRef(null);
-  const [sessionDraft, setSessionDraft] = useState(null);
+  const sessionDraft = useSessionDraft(currentUser?.uid);
   const [confirmDiscardDraft, setConfirmDiscardDraft] = useState(false);
   const [pendingStart, setPendingStart] = useState(null);
   const [editingLog, setEditingLog] = useState(null);
@@ -438,6 +438,8 @@ export function WorkoutLog() {
   const [statsStatus, setStatsStatus] = useState("loading");
   const [statsError, setStatsError] = useState(null);
   const [statsRetry, setStatsRetry] = useState(0);
+  const [monthCursor, setMonthCursor] = useState(null);
+  const [moreStatus, setMoreStatus] = useState("idle");
   const [currentLogs, setCurrentLogs] = useState([]);
   const [currentStatus, setCurrentStatus] = useState("loading");
   const [currentError, setCurrentError] = useState(null);
@@ -464,14 +466,6 @@ export function WorkoutLog() {
       setSessionNote("This session auto-ended at 4 hours.");
     }
   }, [location.state]);
-
-  useEffect(() => {
-    try {
-      setSessionDraft(parseDraft(localStorage.getItem(DRAFT_KEY)));
-    } catch {
-      setSessionDraft(null);
-    }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -555,8 +549,9 @@ export function WorkoutLog() {
       const today = getFitnessDateObject();
       const bounds = monthBounds(today.getFullYear(), today.getMonth());
       try {
-        const rows = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end);
+        const { logs: rows, nextCursor } = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end);
         if (!cancelled) {
+          setMonthCursor(nextCursor);
           const rowsFromServer = rows.filter((row) => !changedLogs.current.has(row.id));
           setCurrentLogs((logs) => [
             ...logs.filter((log) => log.pending || changedLogs.current.has(log.id)),
@@ -619,6 +614,25 @@ export function WorkoutLog() {
       cancelled = true;
     };
   }, [currentUser, monthStart, historyRequested, archiveRequest]);
+
+  async function loadMoreMonth() {
+    if (!currentUser || !monthCursor || moreStatus === "loading") return;
+    setMoreStatus("loading");
+    try {
+      const bounds = monthBounds(today.getFullYear(), today.getMonth());
+      const page = await getWorkoutLogsByDate(currentUser.uid, bounds.start, bounds.end, monthCursor);
+      const rows = page.logs.filter((row) => !changedLogs.current.has(row.id)).map(normalizeWorkoutLog);
+      setCurrentLogs((logs) => {
+        const ids = new Set(logs.map((log) => log.id));
+        return [...logs, ...rows.filter((row) => !ids.has(row.id))];
+      });
+      setMonthCursor(page.nextCursor);
+      setMoreStatus("idle");
+    } catch (error) {
+      reportError(error, { where: "loadMoreMonth" });
+      setMoreStatus("error");
+    }
+  }
 
   function loadMoreHistory() {
     if (archiveStatus === "loading") return;
@@ -782,11 +796,12 @@ export function WorkoutLog() {
       navigate("/workoutlog/session");
       return;
     }
-    navigate("/workoutlog/session", { state: { fresh: true } });
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true } });
   }
 
   function openSessionFromLog(log) {
-    navigate("/workoutlog/session", { state: { fresh: true, log } });
+    if (sessionDraft) clearDraft(sessionDraft);
+    navigate("/workoutlog/session", { state: { ownerUid: currentUser?.uid, fresh: true, log } });
   }
 
   function handleStartFromLog(log) {
@@ -799,12 +814,7 @@ export function WorkoutLog() {
   }
 
   function discardDraft() {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // The banner still closes. A leftover draft can be discarded again.
-    }
-    setSessionDraft(null);
+    clearDraft(sessionDraft);
     setConfirmDiscardDraft(false);
   }
 
@@ -884,6 +894,8 @@ export function WorkoutLog() {
           monthTitle={monthLabel(today)}
           currentLogs={[...currentLogs].sort(byNewestDate)}
           currentStatus={currentStatus}
+          moreStatus={moreStatus}
+          onMoreMonth={monthCursor ? loadMoreMonth : null}
           currentError={currentError}
           onRetryCurrent={() => setCurrentRetry((count) => count + 1)}
           placeholders={placeholders}

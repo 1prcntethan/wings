@@ -22,7 +22,7 @@ export default function TutorialListVPL() {
     const rowButtons= [
         ["Deadhang", "Active Hang", "Assisted Pull-up", "Pull-up", "Scapula Pull-up"],
         ["Chest Pull-up", "Waist Pull-up", "Muscle-Up", "Archer Pull-up", "Clean Muscle-Up" ],
-        ["Assisted OAC", "Assisted OAP", "OAC/OAP", "Weighted Pull-ups", "Butterfly"]
+        ["Assisted OAC", "Assisted OAP", "OAC/OAP", "Weighted Pull-ups", "Iron Cross"]
     ];
 
 
