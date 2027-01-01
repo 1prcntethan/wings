@@ -1,3 +1,5 @@
+import { clearStalePointer } from "./deletion.js";
+import { squadMessage } from "../utilites/squadnavigation.js";
 import {
   collection,
   deleteDoc,
@@ -52,8 +54,7 @@ export function writePendingSquadCode(code) {
 }
 
 export function squadErrorMessage(error) {
-  if (typeof error?.message === "string" && error.message) return error.message;
-  return SQUAD_COPY.save;
+  return squadMessage(error, SQUAD_COPY);
 }
 
 export const SQUAD_COPY = {
@@ -535,6 +536,10 @@ export async function deleteSquad(ownerUid) {
 export async function detachUserFromSquad(uid) {
   const pointer = await readPointer(uid, { fresh: true });
   if (!pointer?.squadId) return;
+  if (await clearStalePointer(db, uid, pointer.squadId)) {
+    rememberPointer(uid, null);
+    return;
+  }
   const loaded = await loadSquadDocs(pointer.squadId);
   if (!loaded.squad || loaded.squad.deleted === true) {
     await deleteDoc(pointerRef(uid)).catch(() => {});

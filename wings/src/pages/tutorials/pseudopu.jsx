@@ -106,7 +106,7 @@ export function PseudoPU() {
         link2="/tutorials/planchelean"
         link3="/tutorials/pseudopu"
         link4="/tutorials/tuckpl"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="push-up"
         svg2="planche-lean"
         svg3="pseudo-pu"

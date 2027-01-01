@@ -1,8 +1,6 @@
 import {
-  captureGoogleCredential,
   doSignInWithEmailAndPassword,
   doSignInWithGoogle,
-  linkPendingGoogleCredential,
 } from "../config/auth.js";
 import { accountErrorMessage } from "../utilites/account.js";
 import { useAuth } from "../config/auth-context.jsx";
@@ -27,12 +25,7 @@ export const LoginPage = () => {
     setBusy(true);
     setFormError("");
     try {
-      const credential = await doSignInWithEmailAndPassword(email, password);
-      try {
-        await linkPendingGoogleCredential(credential.user);
-      } catch {
-        // Sign-in worked. Google can be linked from settings.
-      }
+      await doSignInWithEmailAndPassword(email, password);
       navigate("/dashboard", { replace: true });
     } catch (error) {
       setFormError(accountErrorMessage(error));
@@ -49,9 +42,6 @@ export const LoginPage = () => {
       await doSignInWithGoogle();
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      if (error?.code === "auth/account-exists-with-different-credential") {
-        captureGoogleCredential(error);
-      }
       setFormError(accountErrorMessage(error));
       setBusy(false);
     }

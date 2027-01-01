@@ -96,7 +96,7 @@ export function StraddleFLRow() {
         link2="/tutorials/straddlefl"
         link3="/tutorials/straddleflrow"
         link4="/tutorials/halflayfl"
-        link5="#"
+        link5="/tutorials/fullfl"
         svg1="inverted-row"
         svg2="straddle-fl"
         svg3="straddle-fl-row"

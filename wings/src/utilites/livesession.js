@@ -1,5 +1,3 @@
-export const DRAFT_KEY = "wings-live-session";
-
 export const SECTION_ORDER = ["warmup", "primary", "secondary", "volume"];
 
 export const SECTION_LABELS = {
@@ -446,38 +444,6 @@ function storedDurationSec(state) {
   if (!Number.isFinite(state?.startedAt) || !Number.isFinite(state?.finishedAt)) return undefined;
   const seconds = Math.ceil(Math.max(0, state.finishedAt - state.startedAt) / 1000);
   return Math.min(MAX_DURATION_SEC, Math.max(0, seconds));
-}
-
-const FINALIZE_LOCK = "wings-session-finalize-lock";
-
-export function claimExpiredDraft(now = Date.now()) {
-  let raw = null;
-  try {
-    raw = localStorage.getItem(DRAFT_KEY);
-  } catch {
-    return null;
-  }
-  const draft = parseDraft(raw);
-  const expired = sessionExceeded(draft, now);
-  const capped = Boolean(draft?.autoEnded) && draft?.phase === "summary";
-  if (!expired && !capped) return null;
-  try {
-    if (localStorage.getItem(FINALIZE_LOCK)) return null;
-    localStorage.setItem(FINALIZE_LOCK, "1");
-    localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    return null;
-  }
-  return { draft: expired ? capSession(draft) : draft, raw };
-}
-
-export function finishClaim(raw, saved) {
-  try {
-    if (!saved && raw) localStorage.setItem(DRAFT_KEY, raw);
-    localStorage.removeItem(FINALIZE_LOCK);
-  } catch {
-    // A leftover lock blocks a second save until storage works again.
-  }
 }
 
 export function serializeDraft(state) {

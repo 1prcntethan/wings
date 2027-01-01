@@ -1,5 +1,96 @@
 export const creatorGuides = new Map([
   [
+    "victorian",
+    [
+      "https://www.youtube.com/embed/xnlfQo7oCaI",
+      "https://www.youtube.com/embed/xfctyrKEgXo"
+    ]
+  ],
+  [
+    "iron-cross",
+    [
+      "https://www.youtube.com/embed/UYXTs9kj6o4",
+      "https://www.youtube.com/embed/kmUjG-jX3M8"
+    ]
+  ],
+  [
+    "human-flag",
+    [
+      "https://www.youtube.com/embed/7EBd-Z3SYZ4",
+      "https://www.youtube.com/embed/CCICTF2W1V4"
+    ]
+  ],
+  [
+    "manna",
+    [
+      "https://www.youtube.com/embed/7r5HgYtuwSs",
+      "https://www.youtube.com/embed/oVG--o-Hgic"
+    ]
+  ],
+  [
+    "i-sit",
+    [
+      "https://www.youtube.com/embed/OTafvTME61E",
+      "https://www.youtube.com/embed/VdP4E1A6PlE"
+    ]
+  ],
+  [
+    "v-sit",
+    [
+      "https://www.youtube.com/embed/k_vG1umxVYQ",
+      "https://www.youtube.com/embed/u4GFwp7HVAM"
+    ]
+  ],
+  [
+    "oa-flag",
+    [
+      "https://www.youtube.com/embed/hMRjwxPBqfE",
+      "https://www.youtube.com/embed/-GB0ZnH7LEs"
+    ]
+  ],
+  [
+    "oahs",
+    [
+      "https://www.youtube.com/embed/aeGB3tzLc_U",
+      "https://www.youtube.com/embed/_uq3l8RmBb4"
+    ]
+  ],
+  [
+    "assisted-oahs",
+    [
+      "https://www.youtube.com/embed/qSFD4_wzCRE",
+      "https://www.youtube.com/embed/j-7A7O-XkLE"
+    ]
+  ],
+  [
+    "ninety-deg-pu",
+    [
+      "https://www.youtube.com/embed/OvRvSQ8KQZE",
+      "https://www.youtube.com/embed/J6nkLqci_gM"
+    ]
+  ],
+  [
+    "deep-hspu",
+    [
+      "https://www.youtube.com/embed/GmKNqH83Was",
+      "https://www.youtube.com/embed/XpO8O5uwpxY"
+    ]
+  ],
+  [
+    "straight-arm-press",
+    [
+      "https://www.youtube.com/embed/Hcg0yP2_hPs",
+      "https://www.youtube.com/embed/NJgyENNH_JQ"
+    ]
+  ],
+  [
+    "bent-arm-press",
+    [
+      "https://www.youtube.com/embed/CDBqSnUOKWw",
+      "https://www.youtube.com/embed/NHOAL2U80HY"
+    ]
+  ],
+  [
     "assisted-pushup",
     [
       "https://www.youtube.com/embed/CCZGD55NxGo",
@@ -73,6 +164,26 @@ export const creatorGuides = new Map([
     [
       "https://www.youtube.com/embed/V9LWMkorWoc",
       "https://www.youtube.com/embed/jUWbYDcujBU",
+    ],
+  ],
+  ["straddle-pl-pu", ["https://www.youtube.com/embed/NkY2ekiQFpU"]],
+  ["half-lay-pl", ["https://www.youtube.com/embed/Y5JhUQDHOew"]],
+  [
+    "full-pl",
+    [
+      "https://www.youtube.com/embed/L5hMFZpLi0o",
+      "https://www.youtube.com/embed/tXsk8Ip1ZPs",
+      "https://www.youtube.com/embed/LgPG0MZPI84",
+    ],
+  ],
+  ["full-pl-pu", ["https://www.youtube.com/embed/C9yattH2D2U"]],
+  ["oapl", ["https://www.youtube.com/embed/YE58aV4qtTA"]],
+  ["maltese", ["https://www.youtube.com/embed/BTzJPpLk4zE"]],
+  [
+    "back-lever",
+    [
+      "https://www.youtube.com/embed/HXaG8mJmSnU",
+      "https://www.youtube.com/embed/pZ7-mXUJltQ",
     ],
   ],
 
@@ -178,6 +289,21 @@ export const creatorGuides = new Map([
       "https://www.youtube.com/embed/eC5JKwac4jc",
     ],
   ],
+  [
+    "full-fl-row",
+    [
+      "https://www.youtube.com/embed/UPeJa9lQAHk",
+      "https://www.youtube.com/embed/kfOpiIuf_50",
+    ],
+  ],
+  [
+    "fl-touch",
+    [
+      "https://www.youtube.com/embed/Gf3MXSaeL_s",
+      "https://www.youtube.com/embed/1_4UJIuHaMo",
+      "https://www.youtube.com/embed/kfOpiIuf_50",
+    ],
+  ],
 
   [
     "deadhang",
@@ -221,6 +347,48 @@ export const creatorGuides = new Map([
     [
       "https://www.youtube.com/embed/w016kSjobr8",
       "https://www.youtube.com/embed/KGGWP695Zx4",
+    ],
+  ],
+  [
+    "archer-pullup",
+    [
+      "https://www.youtube.com/embed/_LGLKUiQH5k",
+      "https://www.youtube.com/embed/LvekuNbCrFc",
+    ],
+  ],
+  [
+    "clean-muscle-up",
+    [
+      "https://www.youtube.com/embed/xTQOm8iyU5w",
+      "https://www.youtube.com/embed/rW_C2K0FKqY",
+    ],
+  ],
+  [
+    "assisted-oac",
+    [
+      "https://www.youtube.com/embed/Nj1NvN7Te_s",
+      "https://www.youtube.com/embed/qTgYnrU-t5M",
+    ],
+  ],
+  [
+    "assisted-oap",
+    [
+      "https://www.youtube.com/embed/mTJHClMQPM8",
+      "https://www.youtube.com/embed/qTgYnrU-t5M",
+    ],
+  ],
+  [
+    "oac-oap",
+    [
+      "https://www.youtube.com/embed/qtm9Xhg1c5Q",
+      "https://www.youtube.com/embed/vdjWgw98EeI",
+    ],
+  ],
+  [
+    "weighted-pull-up",
+    [
+      "https://www.youtube.com/embed/UpgD2rp8jzs",
+      "https://www.youtube.com/embed/Rli0IsgwnzU",
     ],
   ],
   [
@@ -284,6 +452,62 @@ export const creatorGuides = new Map([
     [
       "https://www.youtube.com/embed/SGHnCftrZkA",
       "https://www.youtube.com/embed/zCsZwLeXrCg"
+    ]
+  ],
+  [
+    "assisted-pistol-squat",
+    [
+      "https://www.youtube.com/embed/jUQzp0KWgQY",
+      "https://www.youtube.com/embed/ar-ccOf1Vd4"
+    ]
+  ],
+  [
+    "bulgarian-split-squat",
+    [
+      "https://www.youtube.com/embed/-4LVK1crLSw",
+      "https://www.youtube.com/embed/q4iZhYpVOOA"
+    ]
+  ],
+  [
+    "reverse-nordic",
+    [
+      "https://www.youtube.com/embed/JX4bA2rT10M",
+      "https://www.youtube.com/embed/PvJDjcfZe1c"
+    ]
+  ],
+  [
+    "nordic-curl",
+    [
+      "https://www.youtube.com/embed/vaWH_GJd1zo",
+      "https://www.youtube.com/embed/IKJTQR8Roio"
+    ]
+  ],
+  [
+    "sissy-squat",
+    [
+      "https://www.youtube.com/embed/sMOmCcjS-Js",
+      "https://www.youtube.com/embed/kgThM1kb9-Y"
+    ]
+  ],
+  [
+    "pistol-squat",
+    [
+      "https://www.youtube.com/embed/R1mxpLzYgxM",
+      "https://www.youtube.com/embed/d7SLe_ubwy4"
+    ]
+  ],
+  [
+    "shrimp-squat",
+    [
+      "https://www.youtube.com/embed/85YE86ipw_w",
+      "https://www.youtube.com/embed/_FBuC-VPbRY"
+    ]
+  ],
+  [
+    "dragon-pistol-squat",
+    [
+      "https://www.youtube.com/embed/hm6WrUKWouo",
+      "https://www.youtube.com/embed/sYYySik-cQk"
     ]
   ]
 ]);

@@ -1,7 +1,7 @@
 // Preset profile pictures. The ids here must match isAvatarId() in
 // firestore.rules. "" and "initials" both mean the letter fallback.
 // Artwork is the existing skill drawing, copied out so these pages can load
-// an image instead of the drawing module. Iron cross has no drawing yet.
+// an image instead of the drawing module.
 
 export const AVATAR_PRESETS = [
   { id: "push-up", label: "push-up", src: "/avatars/push-up.svg" },

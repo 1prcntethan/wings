@@ -1,3 +1,7 @@
+import { workoutPage } from "./workoutpages.js";
+import { markAccountDeleting } from "./deletion.js";
+import { latestWorkoutQuery, persistSession, workoutRecord } from "./workoutwrites.js";
+import { clearDraft, fitnessDayAt, readDraft } from "../utilites/sessiondraft.js";
 import {
   doc,
   getDoc,
@@ -12,7 +16,6 @@ import {
   where,
   orderBy,
   limit,
-  startAfter,
   getDocs,
   getAggregateFromServer,
   getCountFromServer,
@@ -42,18 +45,26 @@ import {
 import { buildStreakUpdate as buildStreakUpdateCore } from "../utilites/streakupdate.js";
 
 export async function saveWorkoutLog(uid, workoutData) {
-  const payload = { ...(workoutData || {}) };
-  delete payload.setCount;
-  const setCount = Math.min(MAX_STORED_SETS, countLoggedSets(payload.sections));
   const logsRef = collection(db, "users", uid, "workoutLogs");
-  const docRef = await addDoc(logsRef, {
-    ...payload,
-    setCount,
-    loggedAt: serverTimestamp(),
-  });
+  const docRef = await addDoc(logsRef, workoutRecord(workoutData));
   invalidateMonthLogs(uid);
   touchSquadSummary(uid);
   return docRef.id;
+}
+
+export async function saveLiveSession(uid, session) {
+  const date = await persistSession(db, uid, session);
+  invalidateMonthLogs(uid);
+  touchSquadSummary(uid);
+  let streakWarning = null;
+  try {
+    await creditWorkoutStreak(uid, date);
+  } catch (error) {
+    reportError(error, { where: "workout-streak" });
+    streakWarning = "Workout saved, but the streak didn't update.";
+  }
+  clearDraft(session);
+  return { streakWarning };
 }
 
 export async function updateWorkoutLog(uid, logId, workoutData) {
@@ -83,30 +94,21 @@ export async function getWorkoutLogs(uid, limitCount = 20) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-export const MONTH_LOG_LIMIT = 120;
 const MONTH_CACHE_MS = 5 * 60 * 1000;
 const monthInflight = new Map();
 
-export async function getWorkoutLogsByDate(uid, startDate, endDate, limitCount = MONTH_LOG_LIMIT) {
+export async function getWorkoutLogsByDate(uid, startDate, endDate, cursor = null) {
+  const logsRef = collection(db, "users", uid, "workoutLogs");
+  if (cursor) return workoutPage(logsRef, startDate, endDate, cursor);
   const key = monthCacheKey(uid, startDate, endDate);
   const hit = peekMonthLogs(key);
-  if (hit && Date.now() - hit.at < MONTH_CACHE_MS) return hit.logs;
+  if (hit && Date.now() - hit.at < MONTH_CACHE_MS) return hit.page;
   if (monthInflight.has(key)) return monthInflight.get(key);
 
-  const pending = (async () => {
-    const logsRef = collection(db, "users", uid, "workoutLogs");
-    const q = query(
-      logsRef,
-      where("date", ">=", startDate),
-      where("date", "<=", endDate),
-      orderBy("date", "desc"),
-      limit(limitCount),
-    );
-    const snap = await getDocs(q);
-    const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    storeMonthLogs(key, logs);
-    return logs;
-  })();
+  const pending = workoutPage(logsRef, startDate, endDate).then((page) => {
+    storeMonthLogs(key, page);
+    return page;
+  });
   monthInflight.set(key, pending);
   try {
     return await pending;
@@ -115,27 +117,13 @@ export async function getWorkoutLogsByDate(uid, startDate, endDate, limitCount =
   }
 }
 
-const HISTORY_PAGE_SIZE = 20;
-
-export async function getOlderWorkoutPage(uid, beforeDate, cursor = null) {
-  const logsRef = collection(db, "users", uid, "workoutLogs");
-  const constraints = [
-    where("date", "<", beforeDate),
-    orderBy("date", "desc"),
-    orderBy("loggedAt", "desc"),
-  ];
-  if (cursor) constraints.push(startAfter(cursor));
-  const snap = await getDocs(query(logsRef, ...constraints, limit(HISTORY_PAGE_SIZE + 1)));
-  const page = snap.docs.slice(0, HISTORY_PAGE_SIZE);
-  return {
-    logs: page.map((row) => ({ id: row.id, ...row.data() })),
-    nextCursor: snap.size > HISTORY_PAGE_SIZE ? page.at(-1) : null,
-  };
+export function getOlderWorkoutPage(uid, beforeDate, cursor = null) {
+  return workoutPage(collection(db, "users", uid, "workoutLogs"), null, beforeDate, cursor);
 }
 
 export async function getLatestWorkoutLog(uid) {
   const logsRef = collection(db, "users", uid, "workoutLogs");
-  const byDate = await getDocs(query(logsRef, orderBy("date", "desc"), limit(1)));
+  const byDate = await getDocs(latestWorkoutQuery(logsRef));
   if (!byDate.empty) return { id: byDate.docs[0].id, ...byDate.docs[0].data() };
   const byLoggedAt = await getDocs(query(logsRef, orderBy("loggedAt", "desc"), limit(1)));
   if (byLoggedAt.empty) return null;
@@ -298,14 +286,7 @@ export async function updateSkill(uid, skillName, progress) {
 }
 
 export function getFitnessDateObject() {
-  const now = new Date();
-  const fitnessDate = new Date(now);
-
-  if (now.getHours() < 4) {
-    fitnessDate.setDate(fitnessDate.getDate() - 1);
-  }
-
-  return fitnessDate;
+  return fitnessDayAt(Date.now());
 }
 
 export function formatDate(date) {
@@ -487,6 +468,11 @@ function touchSquadSummary(uid) {
     });
 }
 
+export async function deletionPending(uid) {
+  const marker = await getDoc(doc(db, "deletions", uid));
+  return marker.data()?.deleting === true;
+}
+
 export async function deleteUserDocument(uid) {
   await deleteDoc(doc(db, "users", uid));
 }
@@ -494,9 +480,9 @@ export async function deleteUserDocument(uid) {
 export async function deleteAccountData(uid) {
   const { detachUserFromSquad } = await import("./squads.js");
   await detachUserFromSquad(uid);
+  await markAccountDeleting(db, uid);
   markDeletingLocal(uid);
-  await setDoc(doc(db, "deletions", uid), { deleting: true }, { merge: true });
-  await updateDoc(doc(db, "users", uid), { deleting: true });
+  clearDraft(readDraft(uid));
 
   const logsRef = collection(db, "users", uid, "workoutLogs");
   const pageSize = 400;

@@ -471,7 +471,8 @@ function progressIds() {
     'assisted-oap',
     'oac-oap',
     'weighted-pull-ups',
-    'butterfly',
+    'butterfly', // Legacy clients and saved progress
+    'iron-cross',
     'bodyweight-squat',
     'split-squat',
     'assisted-pistol-squat',

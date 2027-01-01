@@ -1,45 +1,24 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../config/auth-context.jsx";
+import { saveLiveSession } from "../config/firestore.js";
+import { clearDraft, openSession, writeDraft } from "../utilites/sessiondraft.js";
 import {
-  creditWorkoutStreak,
-  formatDate,
-  getFitnessDateObject,
-  saveWorkoutLog,
-} from "../config/firestore.js";
-import {
-  DRAFT_KEY,
   MAX_SESSION_MS,
   hasLoggedWork,
-  initialSession,
-  parseDraft,
-  serializeDraft,
   sessionExceeded,
   sessionReducer,
-  sessionToLog,
 } from "../utilites/livesession.js";
 import { reportError } from "../config/sentry.js";
 import { SessionPlan } from "./sessionplan.jsx";
 import { SessionLive } from "./sessionlive.jsx";
 import "./workoutsession.css";
 
-function readStoredDraft() {
-  try {
-    return parseDraft(localStorage.getItem(DRAFT_KEY));
-  } catch {
-    return null;
-  }
-}
-
-function createInitial(routeState) {
-  return initialSession(routeState, readStoredDraft(), Date.now());
-}
-
 export function WorkoutSession() {
   const { currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [session, dispatch] = useReducer(sessionReducer, location.state, createInitial);
+  const [session, dispatch] = useReducer(sessionReducer, location.state, (route) => openSession(currentUser?.uid, route));
   const [now, setNow] = useState(() => Date.now());
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -57,10 +36,10 @@ export function WorkoutSession() {
       session.phase === "planning" && session.exercises.length === 0 && session.startedAt == null;
     try {
       if (untouched) {
-        localStorage.removeItem(DRAFT_KEY);
+        clearDraft(session);
         return;
       }
-      localStorage.setItem(DRAFT_KEY, serializeDraft(session));
+      writeDraft(session);
     } catch {
       setSaveError("Couldn't keep a backup of this session on this device.");
     }
@@ -154,11 +133,7 @@ export function WorkoutSession() {
   }, [leaveTo]);
 
   function discard() {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // The in-memory session is still dropped by leaving the page.
-    }
+    clearDraft(session);
     navigate("/workoutlog");
   }
 
@@ -168,19 +143,7 @@ export function WorkoutSession() {
     setSaving(true);
     setSaveError(null);
     try {
-      const log = sessionToLog(session, formatDate(getFitnessDateObject()));
-      await saveWorkoutLog(currentUser.uid, log);
-      let streakWarning = null;
-      try {
-        await creditWorkoutStreak(currentUser.uid, log.date);
-      } catch {
-        streakWarning = "Workout saved, but the streak didn't update.";
-      }
-      try {
-        localStorage.removeItem(DRAFT_KEY);
-      } catch {
-        // The workout is already saved.
-      }
+      const { streakWarning } = await saveLiveSession(currentUser.uid, session);
       navigate("/workoutlog", {
         state: {
           ...(streakWarning ? { streakWarning } : {}),
@@ -200,11 +163,7 @@ export function WorkoutSession() {
     if (!session.autoEnded || autoSaved.current || !currentUser) return;
     autoSaved.current = true;
     if (!hasLoggedWork(session)) {
-      try {
-        localStorage.removeItem(DRAFT_KEY);
-      } catch {
-        // The summary still explains that the session ended.
-      }
+      clearDraft(session);
       return;
     }
     save();

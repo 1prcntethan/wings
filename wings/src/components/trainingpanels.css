@@ -1,0 +1,175 @@
+/* Keep the existing page typography, colors and control states. */
+.training-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.dash-page .dash-greet {
+  margin-bottom: 22px;
+  column-gap: 14px;
+}
+
+.dash-page .dash-hello { overflow-wrap: anywhere; }
+
+.dash-page .dash-card, .wh-page .wh-card {
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.dash-page .dash-streak.dash-card {
+  grid-column: 1/-1;
+  padding: clamp(16px, 2.2vw, 28px);
+  border-radius: 22px;
+}
+
+.dash-page .dash-week li { gap: 10px; }
+.dash-page .dash-dot {
+  width: clamp(26px, 8vw, 36px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.dash-dot--logged::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  color: #f3f3f3;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.dash-page .dash-kicker { margin-bottom: 12px; }
+.dash-page .dash-kicker a:hover { text-decoration: underline; }
+.dash-page .dash-skill-art, .dash-skill-art svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+.dash-page .dash-reached-list li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 12px 10px;
+}
+.dash-page .dash-reached-list strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dash-page .dash-learn-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 4px;
+}
+.dash-page .dash-guides a { padding: 11px 0; }
+.dash-page .dash-guides li:last-child a { border: 0; }
+
+@media (min-width: 960px) {
+  .dash-page .dash-grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: 26px 20px;
+  }
+  .dash-page .dash-streak {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr minmax(235px, .8fr);
+    align-items: center;
+    gap: 10px 4%;
+  }
+  .dash-streak .dash-streak-top, .dash-streak .dash-week { grid-row: 1/3; margin: 0; }
+  .dash-page .dash-streak button { grid-column: 3; margin: 0; padding: 13px 8px; }
+  .dash-streak .dash-note { grid-column: 1/-1; }
+}
+
+@media (max-width: 959px) {
+  .dash-page .dash-grid { display: flex; align-items: stretch; gap: 24px; }
+  .dash-page .dash-col { display: contents; }
+  .dash-page .dash-block, .dash-page .dash-card { margin: 0; }
+  .dash-page .dash-last-block { order: 2; }
+  .dash-page .dash-rank-block { order: 3; }
+  .dash-page .dash-reached-block { order: 4; }
+  .dash-page .dash-week { margin-block: 22px; }
+}
+
+/* Workout log */
+.wh-page .wh-history { padding-top: 12px; }
+.wh-page .wh-history h1 { margin-bottom: 22px; }
+.wh-page .wh-overview { margin-bottom: 24px; }
+.wh-page .wh-tools h2 { margin: 0; }
+.wh-page .wh-ranges { margin: 0; gap: 4px; }
+.wh-page .wh-ranges button { flex: 1; padding: 10px 3px; }
+.wh-page .wh-stats { margin: 14px 0; }
+.wh-page .wh-stats p { padding: 16px 3px; }
+.wh-page .wh-stats b { margin: 6px 0; }
+.wh-page .wh-actions button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.wh-page .wh-actions .training-icon { width: 15px; fill: currentColor; }
+.wh-page .wh-cat-filters {
+  margin-right: 0;
+  padding-right: 0;
+  mask-image: none;
+  flex-wrap: wrap;
+}
+.wh-page .wh-cat-filters button { padding: 10px 12px; }
+.wh-page .wh-card { margin-bottom: 16px; }
+.wh-page .wh-card-top { gap: 12px; }
+.wh-page .wh-ex-row { padding: 12px 0; }
+
+@media (min-width: 960px) {
+  main.wh-page { width: min(1120px, 100%); padding: 28px 28px 48px; }
+  .wh-page .wh-history {
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(330px, .76fr) minmax(0, 1.24fr);
+    align-items: start;
+    column-gap: 36px;
+  }
+  .wh-page .wh-history h1 { grid-column: 1/-1; }
+  .wh-page .wh-overview { position: sticky; top: 100px; }
+  .wh-page .wh-stats { grid-template-columns: 1fr; }
+  .wh-page .wh-stats p {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 16px 20px;
+    text-align: left;
+  }
+  .wh-page .wh-stats span { grid-area: 1/2; }
+  .wh-page .wh-actions { grid-template-columns: 1fr; }
+  .wh-page .wh-actions button { min-height: 56px; }
+  .wh-page .wh-actions .wh-go { grid-row: 1; }
+}
+
+@media (max-width: 640px) {
+  .wh-page .wh-icon-row { width: 100%; justify-content: space-between; }
+  .wh-page .wh-card-foot { gap: 14px; }
+  .wh-page .wh-cat-filters button { padding-inline: 10px; }
+}
+
+.dash-reached-list .dash-skill-art {
+  border-radius: 50%;
+  overflow: hidden;
+  outline: 2px solid;
+  outline-color: #f3f3f3;
+  outline-offset: -2px;
+}
+.dash-reached-list .dash-skill-art.is-progress { outline-color: #b66da3; }
+.dash-reached-list .dash-skill-art:not(:empty) svg { transform: scale(1.18); }
+@media (max-width: 640px) {
+  .wh-page .wh-cat-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wh-page .wh-cat-filters button { padding: 12px 0; white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 365px) {
+  .wh-page .wh-cat-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wh-page .wh-actions .training-icon { display: none; }
+  .dash-page .dash-card { padding: 12px; }
+  .dash-page .dash-reached-list em { max-width: 60px; white-space: normal; }
+}

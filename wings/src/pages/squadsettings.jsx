@@ -33,7 +33,7 @@ import "./squad.css";
 export function SquadSettings() {
   const { currentUser } = useAuth();
   const preview = squadPreviewScreen();
-  const showPreview = preview === "manage" || preview === "invite";
+  const showPreview = preview === "home" || preview === "manage" || preview === "invite";
   const uid = currentUser?.uid || (showPreview ? "preview-ada" : "");
   const [status, setStatus] = useState(showPreview ? "ready" : "loading");
   const [error, setError] = useState("");
