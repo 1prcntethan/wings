@@ -1,22 +1,24 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import "./tutorial-list.css";
+import { skillButtonClass, useMuscleRoles } from "../utilites/musclerolecontext.js";
 import { useState } from 'react';
 import { skillTitle } from '../utilites/skilltitles';
 import { skillDiff } from '../utilites/skilldifficulties';
 import { skillTime } from '../utilites/skilltime';
 import { skillLinks } from '../utilites/skillLinks';
-import { skillImage } from "../utilites/skillImage";
-import { incompleteList } from './hp-tutorial-list';
+import { Drawing } from "../utilites/drawings/drawing.jsx";
+import { loadSkillImage } from "../utilites/skillImage.jsx";
+import { incompleteList } from '../utilites/incompleteskills.js';
 
 
 
 export default function TutorialListVP() {
 
     const [title, setTitle] = useState(null);
+    const muscleRoles = useMuscleRoles();
 
     const [activeRow, setActiveRow] = useState("");
-    // const [img, setImg] = useState(img.get(2))
 
     const rowButtons= [
         ["Pike Push-up", "Crow Pose", "Assisted Handstand", "Handstand", "Elevated Pike PU"],
@@ -27,15 +29,8 @@ export default function TutorialListVP() {
 
 
     const handleRowClick = (index, buttonTitle) => {
-        // if (activeRow === index) {
-        //     // Toggle off if the same row is clicked again
-        //     setActiveRow(null);
-        // } else 
-        
-            // Set the active row and title
-            setActiveRow(index);
-            setTitle(buttonTitle);
-        
+        setActiveRow(index);
+        setTitle(buttonTitle);
     };
 
     const handleOutsideClick = (dropRef) => {
@@ -64,7 +59,7 @@ export default function TutorialListVP() {
                     {row.map((buttonTitle, buttonIndex) => (
                         <button 
                             key={buttonIndex} 
-                            className="skill-button" 
+                            className={skillButtonClass(muscleRoles, buttonTitle)} 
                             onClick={(e) => {
                                 e.stopPropagation(); 
                                 handleRowClick(rowIndex, buttonTitle);    
@@ -95,7 +90,7 @@ export default function TutorialListVP() {
                     </div>
                     <br />
                     <br />
-                    {skillImage.get(title)}
+                    <Drawing load={loadSkillImage} name={title} svgId={title === "NA" ? "NA" : "skill-image"} />
                   </div>
                   <div className="skill-content--right">
                     Skill Difficulty: {skillDiff.get(title)}

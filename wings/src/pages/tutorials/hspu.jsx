@@ -20,7 +20,7 @@ export function HSPU() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: B
               </Link>
               <br />
@@ -62,11 +62,11 @@ export function HSPU() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -89,22 +89,22 @@ export function HSPU() {
         name4="Deep HSPU"
         name5="90 Degree PU"
         link1="/tutorials/pikepu"
-        link2="/tutorials/bas"
-        link3="/tutorials/assistedhspu"
-        link4="/tutorials/hspu"
-        link5="#"
+        link2="/tutorials/assistedhspu"
+        link3="/tutorials/hspu"
+        link4="/tutorials/deephspu"
+        link5="/tutorials/ninetydegpu"
         svg1="pike-pu"
         svg2="assisted-hspu"
         svg3="hspu"
         svg4="deep-hspu"
-        svg5=""
+        svg5="ninety-deg-pu"
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>

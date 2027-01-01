@@ -47,6 +47,13 @@ Most fitness apps are built around gym equipment and generic programming. WINGS 
 | Add'l Libraries | React Flow (`@xyflow/react`), React Select |
 
 
+## Training and workout tracking
+
+- Browse training guides in the Learn hub, including Rest & Recovery, Bulking vs Cutting, and Setting Realistic Goals.
+- Follow your daily streak, rank, and skills in progress on the dashboard. Your rank reflects your streak and the difficulty of the skills you’ve learned.
+- Filter workout history by date, review stats, and copy, edit, share, or delete logs. Start a live session from a previous workout with the play button.
+- Plan live sessions, record sets, time rests, and see what you did last time. Resume saved drafts or let sessions end automatically after four hours. Manual durations are capped at 240 minutes.
+
 ## Traction & Audience
 
 | Audience | Count |

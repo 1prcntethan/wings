@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { svgDivider } from "../../utilites/svg-divider";
 import { skillMuscle } from "../../utilites/skillmuscles";
 import TutorialReturn from "../../components/tutorialreturn";
+import YTTutorial from "../../components/yttutorials";
 import Footer from "../../components/footer";
 
 export function SuperAdvTuckFL() {
@@ -22,7 +23,7 @@ export function SuperAdvTuckFL() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: A
               </Link>
               <br />
@@ -62,11 +63,11 @@ export function SuperAdvTuckFL() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -103,10 +104,10 @@ export function SuperAdvTuckFL() {
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>
@@ -132,6 +133,7 @@ export function SuperAdvTuckFL() {
         </div>
       </div>
       {svgDivider.get("3")}
+      <YTTutorial identifier="super-adv-tuck-fl" />
       <Footer />
     </>
   );

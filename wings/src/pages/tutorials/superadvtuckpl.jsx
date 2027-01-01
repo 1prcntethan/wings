@@ -23,7 +23,7 @@ export function SuperAdvTuckPL() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: A
               </Link>
               <br />
@@ -67,11 +67,11 @@ export function SuperAdvTuckPL() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -94,7 +94,7 @@ export function SuperAdvTuckPL() {
         link2="/tutorials/advtuckpl"
         link3="/tutorials/superadvtuckpl"
         link4="/tutorials/straddlepl"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="push-up"
         svg2="adv-tuck-pl"
         svg3="super-adv-tuck-pl"
@@ -103,10 +103,10 @@ export function SuperAdvTuckPL() {
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>
@@ -140,6 +140,7 @@ export function SuperAdvTuckPL() {
         </div>
       </div>
       {svgDivider.get("3")}
+      <YTTutorial identifier="super-adv-tuck-pl" />
       <Footer />
     </>
   );

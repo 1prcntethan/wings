@@ -1,0 +1,26 @@
+.back-to-top {
+  position: fixed;
+  right: calc(16px + var(--safe-area-right));
+  bottom: calc(16px + var(--safe-area-bottom));
+  z-index: 18;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  background: #252525;
+  color: #f3f3f3;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 15px;
+  line-height: 1;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.back-to-top:hover {
+  background: #333333;
+}
+
+@media (max-width: 640px) {
+  .back-to-top {
+    bottom: calc(16px + var(--tabbar-offset));
+  }
+}

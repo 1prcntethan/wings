@@ -20,7 +20,7 @@ export function TuckPL() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: B
               </Link>
               <br />
@@ -70,11 +70,11 @@ export function TuckPL() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -97,7 +97,7 @@ export function TuckPL() {
         link2="/tutorials/planchelean"
         link3="/tutorials/tuckpl"
         link4="/tutorials/advtuckpl"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="push-up"
         svg2="planche-lean"
         svg3="tuck-pl"
@@ -106,10 +106,10 @@ export function TuckPL() {
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>

@@ -20,7 +20,7 @@ export function Lsit() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: D
               </Link>
               <br />
@@ -66,11 +66,11 @@ export function Lsit() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -92,20 +92,20 @@ export function Lsit() {
         link1="/tutorials/situp"
         link2="/tutorials/lsitcompression"
         link3="/tutorials/lsit"
-        link4="#"
-        link5="#"
+        link4="/tutorials/vsit"
+        link5="/tutorials/manna"
         svg1="situp"
         svg2="l-sit-comp"
         svg3="l-sit"
-        svg4=""
-        svg5=""
+        svg4="v-sit"
+        svg5="manna"
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>

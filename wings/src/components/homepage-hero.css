@@ -135,6 +135,13 @@
   font-weight: 200;
   margin-top: 60px;
 
+  /* The tab bar grows with the home indicator and the page shifts down
+     for the notch. Give that space back from these gaps so the buttons
+     stay above the tab bar. With zero insets this stays 60px. */
+  @media (max-width: 640px) {
+    margin-top: max(12px, calc(60px - (var(--safe-area-top) + var(--safe-area-bottom)) / 2));
+  }
+
   @media (max-width: 1200px) {
     font-size: 20px;
   }
@@ -255,31 +262,4 @@
   margin-top: 15px;
   margin-bottom: 15px;
   width: 52%;
-}
-
-.install-wings-btn {
-  background-color: transparent;
-  font-family: Fira Sans;
-  font-weight: 200;
-  border: none;
-  color: rgb(196, 33, 218);
-  font-size: 24px;
-  cursor: pointer;
-  padding: 0;
-
-  @media (max-width: 1200px) {
-    font-size: 20px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 18px;
-  }
-
-  @media (max-width: 576px) {
-    font-size: 16px;
-  }
-}
-
-.install-wings-btn:hover {
-  text-decoration: underline;
 }

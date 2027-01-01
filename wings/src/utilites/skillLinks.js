@@ -10,15 +10,15 @@ export const skillLinks = new Map([
     ["Adv. Tuck Planche", "/tutorials/advtuckpl"],
     ["Adv. Tuck Planche PU", "/tutorials/advtuckplpu"],
     ["90 Degree Hold", "/tutorials/ninetydeghold"],
-    ["Back Lever", "back lever"],
+    ["Back Lever", "/tutorials/backlever"],
     ["Super Adv. Tuck PL", "/tutorials/superadvtuckpl"],
-    ["Straddle Planche", "straddle planche"],
-    ["Straddle Planche PU", "straddle planche pu"],
-    ["Half Lay Planche", "half lay planche"],
-    ["Full Planche", "full planche"],
-    ["Full Planche PU", "full planche pu"],
-    ["One Arm Planche", "one arm planche"],
-    ["Maltese", "maltese"],
+    ["Straddle Planche", "/tutorials/straddlepl"],
+    ["Straddle Planche PU", "/tutorials/straddleplpu"],
+    ["Half Lay Planche", "/tutorials/halflaypl"],
+    ["Full Planche", "/tutorials/fullpl"],
+    ["Full Planche PU", "/tutorials/fullplpu"],
+    ["One Arm Planche", "/tutorials/oapl"],
+    ["Maltese", "/tutorials/maltese"],
   
     //HORIZONTAL PUSH SKILLS ^^^
   
@@ -27,16 +27,16 @@ export const skillLinks = new Map([
     ["Assisted Handstand", "/tutorials/assistedhs"],
     ["Handstand", "/tutorials/handstand"],
     ["Elevated Pike PU", "/tutorials/elevatedpikepu"],
-    ["Bent Arm Press to HS", "bent arm press to hs"],
-    ["Straight Arm Press to HS", "straight arm press to hs"],
+    ["Bent Arm Press to HS", "/tutorials/bentarmpress"],
+    ["Straight Arm Press to HS", "/tutorials/straightarmpress"],
     ["Bent Arm Stand", "/tutorials/bas"],
     ["Assisted HSPU", "/tutorials/assistedhspu"],
     ["HSPU", "/tutorials/hspu"],
-    ["Deep HSPU", "deep hspu"],
-    ["90 Degree PU", "90 degree pu"],
-    ["Assisted OAHS", "assisted oahs"],
-    ["OAHS", "oahs"],
-    ["OA Flag", "oa flag"],
+    ["Deep HSPU", "/tutorials/deephspu"],
+    ["90 Degree PU", "/tutorials/ninetydegpu"],
+    ["Assisted OAHS", "/tutorials/assistedoahs"],
+    ["OAHS", "/tutorials/oahs"],
+    ["OA Flag", "/tutorials/oaflag"],
   
     // VERTICAL PUSH SKILLS ^^^
   
@@ -53,8 +53,8 @@ export const skillLinks = new Map([
     ["Straddle FL Row", "/tutorials/straddleflrow"],
     ["Half Lay FL", "/tutorials/halflayfl"],
     ["Full Front Lever", "/tutorials/fullfl"],
-    ["Full FL Row", "full fl row"],
-    ["Front Lever Touch", "front lever touch"],
+    ["Full FL Row", "/tutorials/fullflrow"],
+    ["Front Lever Touch", "/tutorials/fltouch"],
   
     // HORIZONTAL PULL SKILLS^^^
   
@@ -66,26 +66,26 @@ export const skillLinks = new Map([
     ["Chest Pull-up", "/tutorials/chestpullup"],
     ["Waist Pull-up", "/tutorials/waistpullup"],
     ["Muscle-Up", "/tutorials/muscleup"],
-    ["Archer Pull-up", "archer pull-up"],
-    ["Clean Muscle-Up", "clean muscle-up"],
-    ["Assisted OAC", "assisted oac"],
-    ["Assisted OAP", "assisted oap"],
-    ["OAC/OAP", "oac/oap"],
-    ["Weighted Pull-ups", "weighted pull-ups"],
-    ["Butterfly", "butterfly"],
+    ["Archer Pull-up", "/tutorials/archerpullup"],
+    ["Clean Muscle-Up", "/tutorials/cleanmuscleup"],
+    ["Assisted OAC", "/tutorials/assistedoac"],
+    ["Assisted OAP", "/tutorials/assistedoap"],
+    ["OAC/OAP", "/tutorials/oacoap"],
+    ["Weighted Pull-ups", "/tutorials/weightedpullups"],
+    ["Iron Cross", "/tutorials/ironcross"],
   
     //VERTICAL PULL SKILLS ^^
   
     ["Bodyweight Squat", "/tutorials/squat"],
     ["Split Squat", "/tutorials/splitsquat"],
-    ["Assisted Pistol Squat", "assisted pistol squat"],
-    ["Bulgarian Split Squat", "bulgarian split squat"],
-    ["Reverse Nordic Curl", "reverse nordic curl"],
-    ["Nordic Curl", "nordic curl"],
-    ["Sissy Squat", "sissy squat"],
-    ["Pistol Squat", "pistol squat"],
-    ["Shrimp Squat", "shrimp squat"],
-    ["Dragon Pistol Squat", "dragon pistol squat"],
+    ["Assisted Pistol Squat", "/tutorials/assistedpistolsquat"],
+    ["Bulgarian Split Squat", "/tutorials/bulgariansplitsquat"],
+    ["Reverse Nordic Curl", "/tutorials/reversenordic"],
+    ["Nordic Curl", "/tutorials/nordiccurl"],
+    ["Sissy Squat", "/tutorials/sissysquat"],
+    ["Pistol Squat", "/tutorials/pistolsquat"],
+    ["Shrimp Squat", "/tutorials/shrimpsquat"],
+    ["Dragon Pistol Squat", "/tutorials/dragonpistolsquat"],
   
     //LEG SKILLS ^^^
 
@@ -94,11 +94,11 @@ export const skillLinks = new Map([
     ["L-sit Compression", "/tutorials/lsitcompression"],
     ["L-sit", "/tutorials/lsit"],
     ["Dragon Flag", "/tutorials/dragonflag"],
-    ["V-sit", "v-sit"],
-    ["I-sit", "i-sit"],
-    ["Manna", "manna"],
-    ["Human Flag", "human flag"],
-    ["Victorian", "victorian"]
+    ["V-sit", "/tutorials/vsit"],
+    ["I-sit", "/tutorials/isit"],
+    ["Manna", "/tutorials/manna"],
+    ["Human Flag", "/tutorials/humanflag"],
+    ["Victorian", "/tutorials/victorian"]
 
   ]);
   

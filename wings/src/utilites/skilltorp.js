@@ -72,7 +72,7 @@ export const skillRP = new Map([
   ["assisted-oap", 20],
   ["oac-oap", 20],
   ["weighted-pull-ups", 12],
-  ["butterfly", 66],
+  ["iron-cross", 66],
 
 
   //VERTICAL PULL SKILLS ^^
@@ -103,3 +103,8 @@ export const skillRP = new Map([
 
   // CORE/MISC SKILLS ^^^
 ]);
+
+export const skillRPDenominator = [...skillRP.values()].reduce(
+  (sum, points) => sum + points,
+  0,
+);

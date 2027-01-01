@@ -1,58 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "./tutorial-list.css";
+import { skillButtonClass, useMuscleRoles } from "../utilites/musclerolecontext.js";
 import { useState } from "react";
 import { skillTitle } from "../utilites/skilltitles";
 import { skillDiff } from "../utilites/skilldifficulties";
 import { skillTime } from "../utilites/skilltime";
 import { skillLinks } from "../utilites/skillLinks";
-import { skillImage } from "../utilites/skillImage";
-
-export const incompleteList = [
-  "Back Lever",
-  "Straddle Planche",
-  "Straddle Planche PU",
-  "Half Lay Planche",
-  "Full Planche",
-  "Full Planche PU",
-  "One Arm Planche",
-  "Maltese",
-  "Full FL Row",
-  "Front Lever Touch",
-  "Assisted Pistol Squat",
-  "Bulgarian Split Squat",
-  "Reverse Nordic Curl",
-  "Nordic Curl",
-  "Sissy Squat",
-  "Pistol Squat",
-  "Shrimp Squat",
-  "Dragon Pistol Squat",
-  "Bent Arm Press to HS",
-  "Straight Arm Press to HS",
-  "Deep HSPU",
-  "90 Degree PU",
-  "Assisted OAHS",
-  "OAHS",
-  "OA Flag",
-  "Archer Pull-up",
-  "Clean Muscle-Up",
-  "Assisted OAC",
-  "Assisted OAP",
-  "OAC/OAP",
-  "Weighted Pull-ups",
-  "Butterfly",
-  "V-sit",
-  "I-sit",
-  "Manna",
-  "Human Flag",
-  "Victorian",
-];
+import { Drawing } from "../utilites/drawings/drawing.jsx";
+import { loadSkillImage } from "../utilites/skillImage.jsx";
+import { incompleteList } from "../utilites/incompleteskills.js";
 
 export default function TutorialListHP() {
   const [title, setTitle] = useState(null);
+  const muscleRoles = useMuscleRoles();
 
   const [activeRow, setActiveRow] = useState("");
-  // const [img, setImg] = useState(img.get(2))
 
   const rowButtons = [
     ["Assisted Push-up", "Push-up", "Dip", "Elbow Lever", "Planche Lean"],
@@ -80,12 +43,6 @@ export default function TutorialListHP() {
   ];
 
   const handleRowClick = (index, buttonTitle) => {
-    // if (activeRow === index) {
-    //     // Toggle off if the same row is clicked again
-    //     setActiveRow(null);
-    // } else
-
-    // Set the active row and title
     setActiveRow(index);
     setTitle(buttonTitle);
   };
@@ -116,7 +73,7 @@ export default function TutorialListHP() {
               {row.map((buttonTitle, buttonIndex) => (
                 <button
                   key={buttonIndex}
-                  className="skill-button"
+                  className={skillButtonClass(muscleRoles, buttonTitle)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRowClick(rowIndex, buttonTitle);
@@ -157,7 +114,7 @@ export default function TutorialListHP() {
                     </div>
                     <br />
                     <br />
-                    {skillImage.get(title)}
+                    <Drawing load={loadSkillImage} name={title} svgId={title === "NA" ? "NA" : "skill-image"} />
                   </div>
                   <div className="skill-content--right">
                     Skill Difficulty: {skillDiff.get(title)}

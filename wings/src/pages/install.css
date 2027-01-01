@@ -1,0 +1,16 @@
+.install-page {
+  box-sizing: border-box;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  color: #f3f3f3;
+}
+
+.install-page__title {
+  margin: 0 0 10px;
+  font-family: "Major Mono Display", monospace;
+  font-weight: 400;
+  font-size: 1.7rem;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}

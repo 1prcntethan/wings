@@ -20,7 +20,7 @@ export function PlancheLean() {
           <div className="skill-section-title">overview</div>
           <div className="difficulty-muscle">
             <div className="skill-difficulty">
-              <Link to="/Terminology" className="link-text">
+              <Link to="/terminology" className="link-text">
                 Skill Difficulty: C
               </Link>
               <br />
@@ -76,11 +76,11 @@ export function PlancheLean() {
                   </li>
                 </ul>
 
-                <label className="read-more-label" for="skill-read-more">
+                <label className="read-more-label" htmlFor="skill-read-more">
                   Show less
                 </label>
               </div>
-              <label className="read-more-label" for="skill-read-more">
+              <label className="read-more-label" htmlFor="skill-read-more">
                 Read more...
               </label>
             </div>
@@ -106,7 +106,7 @@ export function PlancheLean() {
         link2="/tutorials/pushup"
         link3="/tutorials/planchelean"
         link4="/tutorials/pseudopu"
-        link5="/tutorials/incomplete"
+        link5="/tutorials/fullpl"
         svg1="NA"
         svg2="push-up"
         svg3="planche-lean"
@@ -115,10 +115,10 @@ export function PlancheLean() {
       />
       <TutorialReturn />
       {svgDivider.get("2")}
-      <div class="technique-form-container">
-        <div class="technique-form">
-          <div class="skill-section-title">technique & form</div>
-          <div class="technique-form-content">
+      <div className="technique-form-container">
+        <div className="technique-form">
+          <div className="skill-section-title">technique & form</div>
+          <div className="technique-form-content">
             <div>
               Good Form Cues:
               <ul>

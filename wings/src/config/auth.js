@@ -5,11 +5,23 @@ import {
   signOut,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  sendEmailVerification,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  linkWithPopup,
+  EmailAuthProvider,
+  GoogleAuthProvider,
 } from "firebase/auth";
-import { GoogleAuthProvider } from "firebase/auth";
 
 export const doCreateUserWithEmailAndPassword = async (email, password) => {
-  return await createUserWithEmailAndPassword(auth, email, password);
+  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  try {
+    await sendEmailVerification(credential.user);
+  } catch (error) {
+    console.error("Verification email failed", error);
+  }
+  return credential;
 };
 
 export const doSignInWithEmailAndPassword = async (email, password) => {
@@ -23,6 +35,47 @@ export const doSignInWithGoogle = async () => {
 export const doSignOut = () => {
   return signOut(auth);
 };
+
+export async function doReauthenticate(password) {
+  const user = auth.currentUser;
+  if (!user?.email) {
+    throw Object.assign(new Error("No email account"), {
+      code: "auth/invalid-credential",
+    });
+  }
+  const credential = EmailAuthProvider.credential(user.email, password);
+  await reauthenticateWithCredential(user, credential);
+}
+
+export async function doReauthenticateWithGoogle() {
+  const user = auth.currentUser;
+  if (!user) {
+    throw Object.assign(new Error("Not signed in"), {
+      code: "auth/invalid-credential",
+    });
+  }
+  await reauthenticateWithPopup(user, new GoogleAuthProvider());
+}
+
+export async function doLinkGoogle() {
+  const user = auth.currentUser;
+  if (!user) {
+    throw Object.assign(new Error("Not signed in"), {
+      code: "auth/invalid-credential",
+    });
+  }
+  await linkWithPopup(user, new GoogleAuthProvider());
+}
+
+export async function doDeleteAuthUser(uid) {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid) {
+    throw Object.assign(new Error("Not signed in"), {
+      code: "auth/invalid-credential",
+    });
+  }
+  await deleteUser(user);
+}
 
 export const doSendPasswordResetEmail = async (auth, email) => {
   return await sendPasswordResetEmail(auth, email);
