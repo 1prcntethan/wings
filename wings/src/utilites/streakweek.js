@@ -48,13 +48,9 @@ export function weekDots(today, streak, restDates = []) {
     const key = formatDay(shift(monday, index));
     let state = "missed";
     if (logged.has(key)) {
-      const restToday =
-        key === todayKey
-        && streak?.lastLog === todayKey
-        && streak?.lastLogType === "rest";
       const restMark =
-        restToday
-        || (rest.has(key) && !(key === todayKey && streak?.lastLogType === "workout"));
+        (key === streak?.lastLog && streak?.lastLogType === "rest")
+        || (rest.has(key) && !(key === streak?.lastLog && streak?.lastLogType !== "rest"));
       state = restMark ? "rest" : "logged";
     }
     else if (key === todayKey) state = "today";

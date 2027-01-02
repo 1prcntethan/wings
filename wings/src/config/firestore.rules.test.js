@@ -334,6 +334,33 @@ describe("skill progress rules", { concurrency: 1 }, () => {
     );
   });
 
+  test("a logged day credits the streak and a later workout still counts", async () => {
+    const uid = "day-log";
+    const db = await createUser(uid);
+    const today = utcDay();
+    await assertSucceeds(
+      updateDoc(userDoc(db, uid), {
+        streak: { current: 1, longest: 1, lastLog: today, lastLogType: "day", restDays: [] },
+        workout: 0,
+        rest: 0,
+      }),
+    );
+    await assertDenied(
+      updateDoc(userDoc(db, uid), {
+        streak: { current: 2, longest: 2, lastLog: today, lastLogType: "day", restDays: [] },
+        workout: 0,
+        rest: 0,
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(userDoc(db, uid), {
+        streak: { current: 1, longest: 1, lastLog: today, lastLogType: "workout", restDays: [] },
+        workout: 1,
+        rest: 0,
+      }),
+    );
+  });
+
   test("workout duration is optional and can be edited within four hours", async () => {
     const uid = "duration-owner";
     const db = await createUser(uid);
@@ -529,7 +556,7 @@ function zeroStats() {
   };
 }
 
-function memberBody(uid, username, role, ownerUid, avatarId) {
+function memberBody(uid, username, role, ownerUid, avatarId, inviteCode) {
   const body = {
     uid,
     username,
@@ -546,7 +573,27 @@ function memberBody(uid, username, role, ownerUid, avatarId) {
     syncedAt: serverTimestamp(),
   };
   if (avatarId !== undefined) body.avatarId = avatarId;
+  if (inviteCode) body.inviteCode = inviteCode;
   return body;
+}
+
+function joinCrew(db, squadId, uid, username, ownerUid, inviteCode, memberCount = 2) {
+  return runTransaction(db, async (transaction) => {
+    transaction.set(
+      doc(db, "squads", squadId, "members", uid),
+      memberBody(uid, username, "member", ownerUid, undefined, inviteCode),
+    );
+    transaction.set(doc(db, "users", uid, "private", "squad"), {
+      squadId,
+      role: "member",
+      joinedAt: serverTimestamp(),
+    });
+    transaction.update(doc(db, "squads", squadId), {
+      memberCount,
+      [`memberUids.${uid}`]: true,
+      updatedAt: serverTimestamp(),
+    });
+  });
 }
 
 async function claimName(db, uid, username) {
@@ -606,9 +653,8 @@ describe("squad rules", { concurrency: 1 }, () => {
     await assertDenied(getDoc(doc(other, "squads", "crew-ada", "members", uid)));
     await assertDenied(getDoc(doc(other, "users", uid, "private", "squad")));
     await assertSucceeds(getDoc(doc(other, "squadInvites", "crewada1")));
-    const visible = await getDoc(doc(other, "squads", "crew-ada"));
-    assert.equal(visible.data().name, "morning crew");
-    assert.equal(visible.data().memberCount, 1);
+    await assertDenied(getDoc(doc(other, "squads", "crew-ada")));
+    await assertSucceeds(getDoc(doc(db, "squads", "crew-ada")));
 
     await assertDenied(squadCreate(db, uid, "crew-ada-2", "crewada2", "Ada"));
   });
@@ -637,9 +683,8 @@ describe("squad rules", { concurrency: 1 }, () => {
     await claimName(guestDb, guest, "Bea");
     await assertSucceeds(squadCreate(ownerDb, owner, "crew-host", "hostcode", "Host"));
 
-    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
-      const squad = await transaction.get(doc(guestDb, "squads", "crew-host"));
-      const data = squad.data();
+    await assertDenied(joinCrew(guestDb, "crew-host", guest, "Bea", owner, "wrongcod"));
+    await assertDenied(runTransaction(guestDb, async (transaction) => {
       transaction.set(
         doc(guestDb, "squads", "crew-host", "members", guest),
         memberBody(guest, "Bea", "member", owner),
@@ -650,11 +695,12 @@ describe("squad rules", { concurrency: 1 }, () => {
         joinedAt: serverTimestamp(),
       });
       transaction.update(doc(guestDb, "squads", "crew-host"), {
-        memberCount: data.memberCount + 1,
-        memberUids: { ...data.memberUids, [guest]: true },
+        memberCount: 2,
+        memberUids: { [owner]: true, [guest]: true },
         updatedAt: serverTimestamp(),
       });
     }));
+    await assertSucceeds(joinCrew(guestDb, "crew-host", guest, "Bea", owner, "hostcode"));
 
     const member = await getDoc(doc(guestDb, "squads", "crew-host", "members", owner));
     assert.equal(member.data().username, "Host");
@@ -674,7 +720,7 @@ describe("squad rules", { concurrency: 1 }, () => {
     await assertDenied(runTransaction(extraDb, async (transaction) => {
       transaction.set(
         doc(extraDb, "squads", "crew-host", "members", extra),
-        memberBody(extra, "Cyra", "member", owner),
+        memberBody(extra, "Cyra", "member", owner, undefined, "hostcode"),
       );
       transaction.set(doc(extraDb, "users", extra, "private", "squad"), {
         squadId: "crew-host",
@@ -700,7 +746,7 @@ describe("squad rules", { concurrency: 1 }, () => {
     stats.workouts[13] = 1;
     stats.seconds[13] = 1800;
     stats.sets[13] = 12;
-    await assertSucceeds(updateDoc(member, {
+    await assertDenied(updateDoc(member, {
       username: "Stat",
       streak: { current: 2, lastLog: "2026-12-16", lastLogType: "workout" },
       rp: 40,
@@ -711,19 +757,17 @@ describe("squad rules", { concurrency: 1 }, () => {
       skillsUnlocked: 2,
       syncedAt: serverTimestamp(),
     }));
+    await assertSucceeds(updateDoc(member, {
+      username: "Stat",
+      syncedAt: serverTimestamp(),
+    }));
 
     const tooLong = zeroStats();
     tooLong.seconds[0] = 28801;
     tooLong.days[0] = 1;
     tooLong.workouts[0] = 1;
     await assertDenied(updateDoc(member, {
-      username: "Stat",
-      streak: { current: 2, lastLog: "2026-12-16", lastLogType: "workout" },
-      rp: 40,
-      rank: "bronze",
       stats: tooLong,
-      skillsMastered: 1,
-      skillsUnlocked: 2,
       syncedAt: serverTimestamp(),
     }));
 
@@ -770,23 +814,7 @@ describe("squad rules", { concurrency: 1 }, () => {
     await claimName(ownerDb, owner, "Boss");
     await claimName(guestDb, guest, "Mate");
     await assertSucceeds(squadCreate(ownerDb, owner, "crew-boss", "bosscode", "Boss"));
-    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
-      const squad = await transaction.get(doc(guestDb, "squads", "crew-boss"));
-      transaction.set(
-        doc(guestDb, "squads", "crew-boss", "members", guest),
-        memberBody(guest, "Mate", "member", owner),
-      );
-      transaction.set(doc(guestDb, "users", guest, "private", "squad"), {
-        squadId: "crew-boss",
-        role: "member",
-        joinedAt: serverTimestamp(),
-      });
-      transaction.update(doc(guestDb, "squads", "crew-boss"), {
-        memberCount: squad.data().memberCount + 1,
-        memberUids: { ...squad.data().memberUids, [guest]: true },
-        updatedAt: serverTimestamp(),
-      });
-    }));
+    await assertSucceeds(joinCrew(guestDb, "crew-boss", guest, "Mate", owner, "bosscode"));
 
     await assertDenied(runTransaction(ownerDb, async (transaction) => {
       const squad = await transaction.get(doc(ownerDb, "squads", "crew-boss"));
@@ -817,23 +845,8 @@ describe("squad rules", { concurrency: 1 }, () => {
     await assertSucceeds(deleteDoc(doc(guestDb, "users", guest, "private", "squad")));
     await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss", "members", owner)));
 
-    await assertSucceeds(runTransaction(guestDb, async (transaction) => {
-      const squad = await transaction.get(doc(guestDb, "squads", "crew-boss"));
-      transaction.set(
-        doc(guestDb, "squads", "crew-boss", "members", guest),
-        memberBody(guest, "Mate", "member", owner),
-      );
-      transaction.set(doc(guestDb, "users", guest, "private", "squad"), {
-        squadId: "crew-boss",
-        role: "member",
-        joinedAt: serverTimestamp(),
-      });
-      transaction.update(doc(guestDb, "squads", "crew-boss"), {
-        memberCount: squad.data().memberCount + 1,
-        memberUids: { ...squad.data().memberUids, [guest]: true },
-        updatedAt: serverTimestamp(),
-      });
-    }));
+    await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss")));
+    await assertSucceeds(joinCrew(guestDb, "crew-boss", guest, "Mate", owner, "bosscode"));
 
     await assertSucceeds(runTransaction(ownerDb, async (transaction) => {
       transaction.update(doc(ownerDb, "squads", "crew-boss"), {
@@ -905,6 +918,34 @@ describe("squad rules", { concurrency: 1 }, () => {
     }));
     await assertSucceeds(deleteDoc(doc(guestDb, "users", guest, "private", "squad")));
     await assertDenied(getDoc(doc(guestDb, "squads", "crew-boss")));
+  });
+
+  test("a reset invite cannot be used to join, and the current invite can", async () => {
+    const owner = "squad-reset";
+    const late = "squad-reset-late";
+    const ownerDb = await createUser(owner);
+    const lateDb = await createUser(late);
+    await claimName(ownerDb, owner, "Reset");
+    await claimName(lateDb, late, "Late");
+    await assertSucceeds(squadCreate(ownerDb, owner, "crew-reset", "resetold", "Reset"));
+    await assertSucceeds(runTransaction(ownerDb, async (transaction) => {
+      transaction.update(doc(ownerDb, "squads", "crew-reset"), {
+        inviteCode: "resetnew",
+        updatedAt: serverTimestamp(),
+      });
+      transaction.set(doc(ownerDb, "squadInvites", "resetnew"), {
+        squadId: "crew-reset",
+        squadName: "morning crew",
+        createdBy: owner,
+        createdAt: serverTimestamp(),
+        active: true,
+      });
+      transaction.delete(doc(ownerDb, "squadInvites", "resetold"));
+    }));
+    await assertDenied(joinCrew(lateDb, "crew-reset", late, "Late", owner, "resetold"));
+    await assertDenied(getDoc(doc(lateDb, "squads", "crew-reset")));
+    await assertSucceeds(joinCrew(lateDb, "crew-reset", late, "Late", owner, "resetnew"));
+    await assertSucceeds(getDoc(doc(lateDb, "squads", "crew-reset")));
   });
 });
 

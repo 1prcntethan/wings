@@ -66,14 +66,18 @@ export function SquadJoin() {
           setError(SQUAD_COPY.inactive);
           return;
         }
-        const previewSquad = await getSquadPreview(nextInvite.squadId);
+        const previewSquad = await getSquadPreview(code);
         if (cancelled) return;
         if (!previewSquad) {
           setStatus("error");
           setError(SQUAD_COPY.deleted);
           return;
         }
-        setInvite({ ...nextInvite, ...previewSquad, squadName: previewSquad.name || nextInvite.squadName });
+        setInvite({
+          ...nextInvite,
+          ...previewSquad,
+          squadName: previewSquad.squadName || nextInvite.squadName,
+        });
         setUsername(typeof profile?.username === "string" ? profile.username : "");
         setStatus("ready");
       } catch (loadError) {

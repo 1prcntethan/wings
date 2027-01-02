@@ -260,7 +260,7 @@ export const creatorGuides = new Map([
     ],
   ],
   ["adv-tuck-fl", ["https://www.youtube.com/embed/D-dOt8Ey5Ig"]],
-  ["super-adv-tuck-fl", ["URL", "URL", "URL"]],
+  ["super-adv-tuck-fl", []],
   [
     "adv-tuck-fl-row",
     [
@@ -276,7 +276,7 @@ export const creatorGuides = new Map([
       "https://www.youtube.com/embed/FHdu3mTP0Vs",
     ],
   ],
-  ["straddle-fl-row", ["URL", "URL", "URL"]],
+  ["straddle-fl-row", ["https://www.youtube.com/embed/rx0vr-teG7M"]],
   ["half-lay-fl", ["https://www.youtube.com/embed/JdWhaZlb2rw"]],
   [
     "full-fl",

@@ -97,8 +97,8 @@ export function DragonFlag() {
         svg1="situp"
         svg2="hollowbody"
         svg3="dragon-flag"
-        svg4=""
-        svg5=""
+        svg4="NA"
+        svg5="NA"
       />
       <TutorialReturn />
       {svgDivider.get("2")}

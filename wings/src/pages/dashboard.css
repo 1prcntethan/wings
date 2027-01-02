@@ -335,6 +335,26 @@
   cursor: default;
 }
 
+.dash-page button.dash-log-day {
+  display: block;
+  margin: 18px auto 0;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: #8d8d8d;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 200;
+  font-size: 0.82rem;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.dash-page button.dash-log-day:disabled {
+  color: #6f6f6f;
+  cursor: default;
+}
+
 .dash-card.dash-rank {
   padding: 10px 14px;
 }

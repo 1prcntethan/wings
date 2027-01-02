@@ -186,7 +186,7 @@ export function Dashboard() {
         }
         setUserSkills(data.skills ?? {});
         setStreak(data.streak || { current: 0, longest: 0, lastLog: null });
-        setRestDays([]);
+        setRestDays(Array.isArray(data.streak?.restDays) ? data.streak.restDays : []);
         setWorkoutCounter(Number(data.workout) || 0);
         setRestCounter(Number(data.rest) || 0);
         setUsername(typeof data.username === "string" ? data.username : "");
@@ -246,12 +246,40 @@ export function Dashboard() {
       setStreak(result.streak);
       setWorkoutCounter(result.workout);
       setRestCounter(result.rest);
+      setRestDays(Array.isArray(result.streak?.restDays) ? result.streak.restDays : [restDay]);
     } catch {
       setStreak(previous.streak);
       setWorkoutCounter(previous.workout);
       setRestCounter(previous.rest);
       setRestDays((days) => days.filter((day) => day !== restDay));
       setLogError("Couldn't save that log. Try again.");
+    } finally {
+      setLogging(false);
+    }
+  }
+
+  async function handleLogDay() {
+    if (status !== "ready" || loggedToday || logging) return;
+    const previous = { streak, workout: workoutCounter, rest: restCounter };
+    const predicted = buildStreakUpdate(previous, "day");
+    if (!predicted) return;
+
+    setLogError(null);
+    setLogging(true);
+    setStreak(predicted.streak);
+    try {
+      const result = await logWorkout(currentUser.uid, "day");
+      if (!result) {
+        setStreak(previous.streak);
+        setLogError("Already logged today.");
+        return;
+      }
+      setStreak(result.streak);
+      setWorkoutCounter(result.workout);
+      setRestCounter(result.rest);
+    } catch {
+      setStreak(previous.streak);
+      setLogError("Couldn't save that day. Try again.");
     } finally {
       setLogging(false);
     }
@@ -298,7 +326,7 @@ export function Dashboard() {
       <UnverifiedNotice />
       <main className="dash-page" data-screen="dashboard" data-ready={status}>
         <header className="dash-greet">
-          <p className="dash-date">{headingDate(new Date())}</p>
+          <p className="dash-date">{headingDate(getFitnessDateObject())}</p>
           <h1 className="dash-hello">hey, {displayName}</h1>
           <Link to="/settings" className="dash-avatar" aria-label="account">
             <Avatar avatarId={avatarId} name={displayName} size="md" />
@@ -567,6 +595,16 @@ export function Dashboard() {
             </section>
             </div>
           </div>
+        )}
+        {status === "ready" && (
+          <button
+            type="button"
+            className="dash-log-day"
+            disabled={loggedToday || logging}
+            onClick={handleLogDay}
+          >
+            {loggedToday ? "day logged" : logging ? "saving..." : "log day"}
+          </button>
         )}
       </main>
       <div className="footer-app-chrome">

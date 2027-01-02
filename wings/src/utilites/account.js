@@ -19,6 +19,10 @@ export function accountErrorMessage(error) {
       return "No account found with that email.";
     case "auth/invalid-email":
       return "That email address doesn't look right.";
+    case "auth/missing-email":
+      return "Enter your email.";
+    case "auth/missing-password":
+      return "Enter your password.";
     case "auth/weak-password":
       return "Password must be at least 6 characters.";
     case "auth/too-many-requests":
