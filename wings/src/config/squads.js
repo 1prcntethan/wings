@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   query,
   runTransaction,
@@ -13,7 +14,8 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
+import { app, db } from "./firebase";
 import { formatDate, getFitnessDateObject, getUserDoc } from "./firestore.js";
 import { reportError } from "./sentry.js";
 import { storedAvatarId } from "../utilites/avatars.js";
@@ -144,8 +146,8 @@ function summaryFor(username, role, user, logs, todayKey) {
   return buildMemberSummary({ username, role, user, logs, todayKey });
 }
 
-function memberCreate(uid, role, ownerUid, summary) {
-  return {
+function memberCreate(uid, role, ownerUid, summary, inviteCode) {
+  const body = {
     uid,
     username: summary.username,
     avatarId: summary.avatarId || "",
@@ -161,6 +163,30 @@ function memberCreate(uid, role, ownerUid, summary) {
     skillsUnlocked: summary.skillsUnlocked,
     syncedAt: serverTimestamp(),
   };
+  if (inviteCode) body.inviteCode = inviteCode;
+  return body;
+}
+
+let functionsClient = null;
+let functionsEmulatorConnected = false;
+
+function squadFunctions() {
+  if (!app) throw squadError("squad/save", SQUAD_COPY.save);
+  if (!functionsClient) functionsClient = getFunctions(app);
+  const viteEnv = import.meta.env || {};
+  const nodeEnv = globalThis["process"]?.env;
+  const useEmulators = viteEnv.VITE_USE_EMULATORS === "true" || nodeEnv?.VITE_USE_EMULATORS === "true";
+  if (useEmulators && !functionsEmulatorConnected) {
+    connectFunctionsEmulator(functionsClient, "127.0.0.1", 5001);
+    functionsEmulatorConnected = true;
+  }
+  return functionsClient;
+}
+
+async function callSquadFunction(name, data) {
+  const callable = httpsCallable(squadFunctions(), name);
+  const result = await callable(data);
+  return result.data;
 }
 
 function asData(snap) {
@@ -215,6 +241,7 @@ export async function createSquad(uid, rawName) {
       squadId: created.id,
       squadName: name,
       createdBy: uid,
+      ownerUid: uid,
       createdAt: serverTimestamp(),
       active: true,
     });
@@ -225,16 +252,18 @@ export async function createSquad(uid, rawName) {
   return { squadId: created.id, inviteCode: code };
 }
 
-export async function getSquadPreview(squadId) {
-  if (!squadId) return null;
-  const snap = await getDoc(squadRef(squadId));
-  const data = asData(snap);
-  if (!data || data.deleted === true) return null;
-  return {
-    name: data.name,
-    memberCount: data.memberCount,
-    maxMembers: data.maxMembers,
-  };
+export async function getSquadPreview(code) {
+  const normalized = normalizeInviteCode(code);
+  if (!isInviteCode(normalized)) return null;
+  try {
+    const preview = await callSquadFunction("previewSquadInvite", { code: normalized });
+    if (!preview?.squadId || !preview?.ownerUid) return null;
+    return preview;
+  } catch (error) {
+    const codeName = String(error?.code || "");
+    if (codeName.includes("not-found") || codeName.includes("invalid-argument")) return null;
+    throw error;
+  }
 }
 
 export async function getInvite(rawCode) {
@@ -252,9 +281,10 @@ export async function joinSquad(uid, rawCode) {
   if (!invite) throw squadError("squad/code", SQUAD_COPY.code);
   if (invite.active !== true) throw squadError("squad/inactive", SQUAD_COPY.inactive);
 
-  const squadSnap = await getDoc(squadRef(invite.squadId));
-  const squad = asData(squadSnap);
-  if (!squad || squad.deleted === true) throw squadError("squad/deleted", SQUAD_COPY.deleted);
+  const preview = await getSquadPreview(code);
+  if (!preview || preview.squadId !== invite.squadId) {
+    throw squadError("squad/deleted", SQUAD_COPY.deleted);
+  }
   let pointer = await readPointer(uid, { fresh: true });
   if (pointer?.squadId) {
     let stillThere = true;
@@ -273,7 +303,7 @@ export async function joinSquad(uid, rawCode) {
   }
   if (pointer?.squadId === invite.squadId) throw squadError("squad/here", SQUAD_COPY.here);
   if (pointer?.squadId) throw squadError("squad/already", SQUAD_COPY.already);
-  if ((squad.memberCount || 0) >= (squad.maxMembers || SQUAD_MAX_MEMBERS)) {
+  if ((preview.memberCount || 0) >= (preview.maxMembers || SQUAD_MAX_MEMBERS)) {
     throw squadError("squad/full", SQUAD_COPY.full);
   }
 
@@ -284,24 +314,15 @@ export async function joinSquad(uid, rawCode) {
 
   await runTransaction(db, async (transaction) => {
     const liveInvite = await transaction.get(inviteRef(code));
-    const liveSquad = await transaction.get(squadRef(invite.squadId));
     const livePointer = await transaction.get(pointerRef(uid));
     const inviteData = asData(liveInvite);
-    const squadData = asData(liveSquad);
     if (!inviteData || inviteData.active !== true || inviteData.squadId !== invite.squadId) {
       throw squadError("squad/inactive", SQUAD_COPY.inactive);
     }
-    if (!squadData || squadData.deleted === true || squadData.inviteCode !== code) {
-      throw squadError("squad/deleted", SQUAD_COPY.deleted);
-    }
     if (livePointer.exists()) throw squadError("squad/already", SQUAD_COPY.already);
-    if ((squadData.memberCount || 0) >= (squadData.maxMembers || SQUAD_MAX_MEMBERS)) {
-      throw squadError("squad/full", SQUAD_COPY.full);
-    }
-    const memberUids = { ...(squadData.memberUids || {}), [uid]: true };
     transaction.set(
       memberRef(invite.squadId, uid),
-      memberCreate(uid, "member", squadData.ownerUid, summary),
+      memberCreate(uid, "member", preview.ownerUid, summary, code),
     );
     transaction.set(pointerRef(uid), {
       squadId: invite.squadId,
@@ -309,8 +330,8 @@ export async function joinSquad(uid, rawCode) {
       joinedAt: serverTimestamp(),
     });
     transaction.update(squadRef(invite.squadId), {
-      memberCount: (squadData.memberCount || 0) + 1,
-      memberUids,
+      memberCount: increment(1),
+      [`memberUids.${uid}`]: true,
       updatedAt: serverTimestamp(),
     });
   });
@@ -347,6 +368,12 @@ export async function loadOwnSquad(uid) {
       await updateDoc(pointerRef(uid), { role }).catch(() => {});
     }
     rememberPointer(uid, { ...pointer, role, squadId: pointer.squadId });
+    if (role === "owner" && loaded.squad.inviteCode) {
+      const inviteSnap = await getDoc(inviteRef(loaded.squad.inviteCode)).catch(() => null);
+      if (inviteSnap?.exists() && inviteSnap.data()?.ownerUid !== uid) {
+        await updateDoc(inviteRef(loaded.squad.inviteCode), { ownerUid: uid }).catch(() => {});
+      }
+    }
     return { pointer: { ...pointer, role }, ...loaded };
   } catch (error) {
     if (error?.code === "permission-denied") {
@@ -440,6 +467,9 @@ export async function transferOwnership(ownerUid, nextUid) {
       transaction.update(memberRef(squadId, id), patch);
     });
     transaction.update(pointerRef(ownerUid), { role: "member" });
+    if (data.inviteCode) {
+      transaction.update(inviteRef(data.inviteCode), { ownerUid: nextUid });
+    }
   });
   rememberPointer(ownerUid, { ...pointer, role: "member" });
 }
@@ -486,6 +516,7 @@ export async function resetInvite(ownerUid) {
       squadId,
       squadName: data.name,
       createdBy: ownerUid,
+      ownerUid,
       createdAt: serverTimestamp(),
       active: true,
     });
@@ -579,25 +610,14 @@ export async function syncSquadSummary(uid, { force = false } = {}) {
   if (!force && !summaryNeedsSync(view, todayKey, dirtySummaries.has(uid))) {
     return { synced: false, reason: "fresh" };
   }
-  const user = await getUserDoc(uid);
-  const username = typeof user?.username === "string" ? user.username : "";
-  if (!username) return { synced: false, reason: "username" };
-  const logs = await recentLogs(uid, todayKey);
-  const summary = summaryFor(username, stored.role, user, logs, todayKey);
-  await updateDoc(mineRef, {
-    username: summary.username,
-    avatarId: summary.avatarId || "",
-    streak: summary.streak,
-    rp: summary.rp,
-    totalRP: summary.totalRP,
-    rank: summary.rank,
-    stats: summary.stats,
-    skillsMastered: summary.skillsMastered,
-    skillsUnlocked: summary.skillsUnlocked,
-    syncedAt: serverTimestamp(),
-  });
-  dirtySummaries.delete(uid);
-  return { synced: true };
+  try {
+    const result = await callSquadFunction("syncSquadSummary", { todayKey });
+    dirtySummaries.delete(uid);
+    return result?.synced ? { synced: true } : { synced: false, reason: result?.reason || "none" };
+  } catch (error) {
+    reportError(error, { where: "squad-summary" });
+    throw error;
+  }
 }
 
 export async function syncMemberAvatar(uid, avatarId) {

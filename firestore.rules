@@ -67,13 +67,14 @@ service cloud.firestore {
     // or removal change the count by one member and no one else. Friends
     // read summaries, never workout logs. users/{uid} rules stay untouched.
     match /squads/{squadId} {
-      allow get: if isSignedIn() && resource.data.deleted == false && (
-        exists(/databases/$(database)/documents/squads/$(squadId)/members/$(request.auth.uid))
-        || inviteActive(database, resource.data.inviteCode, squadId)
-      );
+      // Members only. An active invite used to let anyone who knew the
+      // squad id read inviteCode, including someone the owner had removed.
+      allow get: if isSignedIn()
+        && resource.data.deleted == false
+        && exists(/databases/$(database)/documents/squads/$(squadId)/members/$(request.auth.uid));
       allow list: if false;
       allow create: if isSquadCreate(squadId);
-      allow update: if squadUpdate();
+      allow update: if squadUpdate(database, squadId);
       allow delete: if false;
 
       match /members/{uid} {
@@ -93,6 +94,7 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isInviteCreate(code, database);
       allow update: if isInviteRename(code, database);
+      allow update: if isInviteOwner(code, database);
       allow delete: if isInviteDelete(code, database);
     }
 
@@ -239,9 +241,18 @@ function skillFieldsOk() {
     && changedSkillOk(skills, diff);
 }
 
+function restDaysOk(streak) {
+  return !streak.keys().hasAny(['restDays'])
+    || (streak.restDays is list && streak.restDays.size() <= 400);
+}
+
 function streakShapeOk(streak) {
-  return streak.keys().hasOnly(['current', 'longest', 'lastLog'])
-    || streak.keys().hasOnly(['current', 'longest', 'lastLog', 'lastLogType']);
+  return restDaysOk(streak) && (
+    streak.keys().hasOnly(['current', 'longest', 'lastLog'])
+    || streak.keys().hasOnly(['current', 'longest', 'lastLog', 'lastLogType'])
+    || streak.keys().hasOnly(['current', 'longest', 'lastLog', 'restDays'])
+    || streak.keys().hasOnly(['current', 'longest', 'lastLog', 'lastLogType', 'restDays'])
+  );
 }
 
 function streakDayType(streak, dayType) {
@@ -262,6 +273,21 @@ function isRestToWorkoutUpgrade(previousStreak, next, previousWorkout, previousR
     && previousRest >= 1;
 }
 
+// A logged day credits the streak without a workout or a rest.
+// A workout later the same day upgrades it and adds the workout count.
+function isDayToWorkoutUpgrade(previousStreak, next, previousWorkout, previousRest) {
+  let nextStreak = next.streak;
+  let nextLog = nextStreak.lastLog;
+  return previousStreak.lastLog is string
+    && previousStreak.lastLog == nextLog
+    && previousStreak.get('lastLogType', '') == 'day'
+    && nextStreak.lastLogType == 'workout'
+    && nextStreak.current == previousStreak.current
+    && nextStreak.longest == previousStreak.longest
+    && next.workout == previousWorkout + 1
+    && next.rest == previousRest;
+}
+
 function isNormalStreakDayLog(previousStreak, next, previousWorkout, previousRest) {
   let nextStreak = next.streak;
   let nextCurrent = nextStreak.current;
@@ -280,6 +306,11 @@ function isNormalStreakDayLog(previousStreak, next, previousWorkout, previousRes
         next.rest == previousRest + 1
         && next.workout == previousWorkout
         && streakDayType(nextStreak, 'rest')
+      )
+      || (
+        next.workout == previousWorkout
+        && next.rest == previousRest
+        && nextStreak.lastLogType == 'day'
       )
     );
 }
@@ -318,6 +349,7 @@ function streakFieldsOk() {
     && (
       isNormalStreakDayLog(previousStreak, next, previousWorkout, previousRest)
       || isRestToWorkoutUpgrade(previousStreak, next, previousWorkout, previousRest)
+      || isDayToWorkoutUpgrade(previousStreak, next, previousWorkout, previousRest)
     );
 }
 
@@ -601,9 +633,9 @@ function isSquadCreate(squadId) {
     && data.updatedAt == request.time;
 }
 
-function squadUpdate() {
+function squadUpdate(database, squadId) {
   return resource != null && (
-    joinStep()
+    joinStep(database, squadId)
     || leaveStep()
     || ownerRemoveStep()
     || ownerTransfer()
@@ -671,12 +703,16 @@ function ownerTransfer() {
     && data.updatedAt == request.time;
 }
 
-function joinStep() {
+function joinStep(database, squadId) {
   let data = request.resource.data;
+  let joined = memberPath(database, squadId, request.auth.uid);
   return isSignedIn()
     && data.memberCount == resource.data.memberCount + 1
     && data.removedUid == resource.data.removedUid
-    && joinDiff(data);
+    && joinDiff(data)
+    && inviteActive(database, resource.data.inviteCode, squadId)
+    && existsAfter(joined)
+    && getAfter(joined).data.get('inviteCode', '') == resource.data.inviteCode;
 }
 
 function joinDiff(data) {
@@ -780,7 +816,7 @@ function streakBounds(streak) {
     && (streak.lastLog == null || (
       streak.lastLog is string && streak.lastLog.matches('^\\d{4}-\\d{2}-\\d{2}$')
     ))
-    && (streak.lastLogType == null || streak.lastLogType in ['workout', 'rest']);
+    && (streak.lastLogType == null || streak.lastLogType in ['workout', 'rest', 'day']);
 }
 
 function statsBounds(stats) {
@@ -810,7 +846,7 @@ function summaryBounds(data) {
   return data.keys().hasOnly([
       'uid', 'username', 'avatarId', 'role', 'ownerUid', 'joinedAt',
       'streak', 'rp', 'totalRP', 'rank', 'stats',
-      'skillsMastered', 'skillsUnlocked', 'syncedAt'
+      'skillsMastered', 'skillsUnlocked', 'syncedAt', 'inviteCode'
     ])
     && isAvatarId(data.get('avatarId', ''))
     && data.role in ['owner', 'member']
@@ -842,12 +878,24 @@ function usernameMatches() {
     && isDisplayName(request.resource.data.username);
 }
 
+function memberJoinInviteOk(squadId, data, database) {
+  let squad = squadPath(database, squadId);
+  return data.role == 'member'
+    && data.inviteCode is string
+    && exists(squad)
+    && get(squad).data.deleted == false
+    && get(squad).data.inviteCode == data.inviteCode
+    && get(squad).data.ownerUid == data.ownerUid
+    && inviteActive(database, data.inviteCode, squadId);
+}
+
 function isMemberCreate(squadId, uid, database) {
   let data = request.resource.data;
   let pointer = pointerPath(database, uid);
   return isOwner(uid)
     && data.uid == uid
     && (data.role == 'owner' || data.role == 'member')
+    && (data.role == 'owner' || memberJoinInviteOk(squadId, data, database))
     && data.joinedAt == request.time
     && summaryBounds(data)
     && usernameMatches()
@@ -857,6 +905,8 @@ function isMemberCreate(squadId, uid, database) {
     && getAfter(pointer).data.role == data.role;
 }
 
+// Derived squad stats are written by the sync function from the member's
+// own user doc and logs. A client may only refresh identity fields.
 function isSummaryUpdate(squadId, uid, database) {
   let data = request.resource.data;
   return isOwner(uid)
@@ -865,6 +915,15 @@ function isSummaryUpdate(squadId, uid, database) {
     && data.role == resource.data.role
     && data.ownerUid == resource.data.ownerUid
     && data.joinedAt == resource.data.joinedAt
+    && data.get('inviteCode', '') == resource.data.get('inviteCode', '')
+    && data.rp == resource.data.rp
+    && data.totalRP == resource.data.totalRP
+    && data.rank == resource.data.rank
+    && data.streak == resource.data.streak
+    && data.stats == resource.data.stats
+    && data.skillsMastered == resource.data.skillsMastered
+    && data.skillsUnlocked == resource.data.skillsUnlocked
+    && data.diff(resource.data).affectedKeys().hasOnly(['username', 'avatarId', 'syncedAt'])
     && summaryBounds(data)
     && usernameMatches();
 }
@@ -912,12 +971,28 @@ function isInviteCreate(code, database) {
   let data = request.resource.data;
   return isSignedIn()
     && isInviteCode(code)
-    && data.keys().hasOnly(['squadId', 'squadName', 'createdBy', 'createdAt', 'active'])
+    && data.keys().hasOnly(['squadId', 'squadName', 'createdBy', 'createdAt', 'active', 'ownerUid'])
     && data.active == true
     && data.createdBy == request.auth.uid
     && data.createdAt == request.time
     && data.squadId is string
-    && validSquadName(data.squadName);
+    && validSquadName(data.squadName)
+    && (!data.keys().hasAny(['ownerUid']) || data.ownerUid == request.auth.uid);
+}
+
+function isInviteOwner(code, database) {
+  let data = request.resource.data;
+  let squad = squadPath(database, resource.data.squadId);
+  return isSignedIn()
+    && isInviteCode(code)
+    && get(squad).data.ownerUid == request.auth.uid
+    && data.diff(resource.data).affectedKeys().hasOnly(['ownerUid'])
+    && data.ownerUid == getAfter(squad).data.ownerUid
+    && data.squadId == resource.data.squadId
+    && data.squadName == resource.data.squadName
+    && data.active == resource.data.active
+    && data.createdBy == resource.data.createdBy
+    && data.createdAt == resource.data.createdAt;
 }
 
 function isInviteRename(code, database) {

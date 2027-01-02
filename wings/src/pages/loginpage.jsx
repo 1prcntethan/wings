@@ -24,6 +24,16 @@ export const LoginPage = () => {
     if (busy) return;
     setBusy(true);
     setFormError("");
+    if (!email.trim()) {
+      setFormError("Enter your email.");
+      setBusy(false);
+      return;
+    }
+    if (!password) {
+      setFormError("Enter your password.");
+      setBusy(false);
+      return;
+    }
     try {
       await doSignInWithEmailAndPassword(email, password);
       navigate("/dashboard", { replace: true });

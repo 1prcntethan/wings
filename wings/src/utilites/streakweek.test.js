@@ -38,6 +38,24 @@ test("a rest day in the live streak uses the rest mark", () => {
   );
 });
 
+test("yesterday's rest stays a rest mark after reload", () => {
+  const dots = weekDots(
+    new Date(2026, 10, 20),
+    { current: 4, lastLog: "2026-11-19", lastLogType: "rest" },
+  );
+  assert.equal(dots.find((dot) => dot.key === "2026-11-19")?.state, "rest");
+});
+
+test("an earlier rest day stays marked when the streak continues", () => {
+  const dots = weekDots(
+    new Date(2026, 10, 20),
+    { current: 4, lastLog: "2026-11-20", lastLogType: "workout", restDays: ["2026-11-18"] },
+    ["2026-11-18"],
+  );
+  assert.equal(dots.find((dot) => dot.key === "2026-11-18")?.state, "rest");
+  assert.equal(dots.find((dot) => dot.key === "2026-11-20")?.state, "logged");
+});
+
 test("a workout after a rest day shows logged, not rest", () => {
   const dots = weekDots(
     new Date(2026, 10, 20),

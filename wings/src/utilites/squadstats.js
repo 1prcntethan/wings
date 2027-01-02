@@ -236,7 +236,9 @@ export function copyStreak(streak) {
   const lastLog = typeof streak?.lastLog === "string" && DAY_PATTERN.test(streak.lastLog)
     ? streak.lastLog
     : null;
-  const lastLogType = streak?.lastLogType === "workout" || streak?.lastLogType === "rest"
+  const lastLogType = streak?.lastLogType === "workout"
+    || streak?.lastLogType === "rest"
+    || streak?.lastLogType === "day"
     ? streak.lastLogType
     : null;
   return {

@@ -20,11 +20,13 @@ export function ResetPasswordPage() {
     if (busy) return;
     setBusy(true);
     setFormError("");
+    setSent(false);
     try {
       await doSendPasswordResetEmail(auth, email);
       setSent(true);
       setBusy(false);
     } catch (error) {
+      setSent(false);
       setFormError(accountErrorMessage(error));
       setBusy(false);
     }
